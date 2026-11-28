@@ -9,6 +9,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 Everything previously marked "open/skipped/deferred" that could be
 completed in this environment:
 
+- **GitHub Pages landing page live** — the project site
+  (`https://kimpearce888.github.io/local-writing-assistant/`) 404'd
+  because the `pages.yml` workflow published only the unpacked
+  `extension/` folder with no `index.html` at the root. It now assembles
+  `site/index.html` (hero, feature grid, real screenshots, download
+  cards for the release assets with their SHA-256, the 11-gate
+  verification table, privacy posture, honest remainder, docs links)
+  plus the referenced images from `test-evidence/store/` and the
+  extension icons. The v1.10.1 GitHub Release was completed with the
+  CWS zip and `SHA256SUMS.txt` covering all release assets.
+
 - **Store screenshots produced** (`test-evidence/store/`, 4 × exactly
   1280×800): inline underlines, the options page, the full context menu
   with the Local Writing Assistant submenu over a selection (live

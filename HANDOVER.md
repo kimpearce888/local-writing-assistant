@@ -118,6 +118,15 @@ Live browser check (what was done in this session):
 - Tag `v1.10.1` created at the release commit.
 - Pushed: `origin/main` through `b0a2eff` and tag `v1.10.1` (credentials
   were restored in the sandbox before this session ended).
+- After the deferred-items commits (`8a394b4`, `029e2b6`, `4827a5d`) the
+  GitHub Pages landing page shipped: `site/index.html` (hero, features,
+  screenshots, download cards, gates table, privacy, honest remainder)
+  published by `.github/workflows/pages.yml` — the workflow previously
+  published only the unpacked `extension/` folder, so the site root 404'd.
+  The v1.10.1 GitHub Release was completed with the CWS zip and
+  `SHA256SUMS.txt` (checksums of the CI-built release assets; the release
+  zips differ from the local `dist/` builds because CI uses its own
+  toolchain — both are clean-zip audited).
 - Verification commands: see `CHANGELOG.md` section `[1.10.1]` and
   `test-evidence/E2E-REPORT.md`; the E2E harness itself lives in `test-lab/`
   (single-call foreground design — it needs Xvfb + the AI shim alive in the
@@ -155,10 +164,12 @@ Live browser check (what was done in this session):
 - **CRX3 packager** — verified end-to-end (`npm run verify:crx`, 8/8)
   with a throwaway key; real distribution needs the developer's own key
   (`.keys/extension.pem`, gitignored) and `scripts/embed-public-key.sh`.
-- **Mode A auto-update default URL** (`https://kimpearce888.github.io/
-  local-writing-assistant`) has no GitHub Pages deployment yet — enabling
-  Mode A out of the box requires deploying `update.xml` + a signed CRX
-  (developer key) there. Operators pass their own `-UpdateUrlBase`.
+- **GitHub Pages** — LIVE: `https://kimpearce888.github.io/local-writing-assistant/`
+  serves the landing page (assembled by the `pages.yml` workflow from
+  `site/` + `test-evidence/store/` + icons). Mode A auto-update still
+  requires a signed CRX: the workflow publishes `extension.crx` +
+  `update.xml` only when the `CRX_SIGNING_KEY` repository secret is set
+  (developer key). Operators pass their own `-UpdateUrlBase`.
 - The AI shim (`/v1/chat/completions` over z-ai-web-dev-sdk) is test-only; don't ship it as a feature.
 - The upstream LLM API can 429 under burst — the shim retries 3× then
   fails honestly; heavy AI-heavy runs (store shots) may need a cooldown.

@@ -21,6 +21,15 @@ what was built, and what remains open for the v1.10.1 production release.
 
 ## 2. Release artifacts (in `dist/`, gitignored; checksums in `dist/SHA256SUMS.txt`)
 
+> **Distribution note:** the canonical public downloads live on the
+> [GitHub Release for v1.10.1](https://github.com/kimpearce888/local-writing-assistant/releases/tag/v1.10.1):
+> CI-built `Windows.zip` / `Linux.zip` from the tag, the CWS zip, and
+> `SHA256SUMS.txt` covering those release assets (CI toolchains differ
+> from local ones, so release-asset checksums differ from the local
+> `dist/` builds below — both artifact sets passed the same clean-zip
+> audit). The GitHub Pages landing page links the release assets and
+> shows their checksums.
+
 | Artifact | Size | SHA-256 (first 16 hex) | Contents |
 | --- | --- | --- | --- |
 | `Local-Writing-Assistant-Windows.zip` | 2,692,112 B | `6e37a17e89764caa…` | Native host `.exe` + `.bat/.ps1` installers + built extension + docs |

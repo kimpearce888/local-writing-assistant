@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Local Writing Assistant — AI writing help that never leaves your machine</title>
+<meta name="description" content="A fully local AI writing assistant for Chrome and Chromium. Grammar, rewrite, continue and summarize in any editor — powered by LM Studio or Ollama on your own computer. No cloud, no telemetry, no account.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Local Writing Assistant — AI writing help that never leaves your machine">
+<meta property="og:description" content="Grammar, rewrite, continue and summarize in any editor in your browser — powered by LM Studio or Ollama on your own computer. No cloud, no telemetry, no account.">
+<meta property="og:image" content="https://kimpearce888.github.io/local-writing-assistant/assets/promo-marquee-1400x560.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="./assets/icon-128.png">
+<style>
+  :root{
+    --bg:#ffffff; --bg-soft:#f6f8f7; --ink:#0f172a; --ink-2:#475569; --ink-3:#64748b;
+    --line:#e2e8f0; --accent:#047857; --accent-strong:#065f46; --accent-soft:#ecfdf5;
+    --accent-line:#a7f3d0; --code-bg:#f8fafc; --radius:14px;
+    --shadow:0 1px 2px rgba(15,23,42,.05),0 8px 24px -12px rgba(15,23,42,.12);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:84px}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font:16px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    min-height:100svh;display:flex;flex-direction:column;
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  }
+  main{flex:1}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  :focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+  .skip{position:absolute;left:-9999px;top:0;background:var(--accent-soft);color:var(--accent-strong);padding:10px 16px;border-radius:0 0 10px 0;z-index:100}
+  .skip:focus{left:0}
+
+  /* header */
+  header.site{
+    position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);
+    backdrop-filter:blur(10px);border-bottom:1px solid var(--line);
+  }
+  .nav{display:flex;align-items:center;gap:16px;height:64px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--ink);margin-right:auto}
+  .brand img{width:30px;height:30px;border-radius:8px}
+  .brand .v{font-weight:600;font-size:.72rem;color:var(--accent-strong);background:var(--accent-soft);border:1px solid var(--accent-line);padding:2px 8px;border-radius:999px;white-space:nowrap}
+  .nav-links{display:flex;gap:22px;font-size:.92rem;color:var(--ink-2)}
+  .nav-links a{color:var(--ink-2)}
+  .nav-links a:hover{color:var(--accent-strong);text-decoration:none}
+  @media (max-width:820px){.nav-links{display:none}}
+
+  /* buttons */
+  .btn{display:inline-flex;align-items:center;gap:8px;font-weight:600;border-radius:10px;
+       padding:12px 20px;font-size:.95rem;border:1px solid transparent;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease,background .15s ease}
+  .btn:hover{text-decoration:none;transform:translateY(-1px)}
+  .btn-primary{background:var(--accent);color:#fff;box-shadow:var(--shadow)}
+  .btn-primary:hover{background:var(--accent-strong)}
+  .btn-ghost{border-color:var(--line);color:var(--ink);background:#fff}
+  .btn-ghost:hover{border-color:var(--accent-line);color:var(--accent-strong)}
+  .btn-sm{padding:8px 14px;font-size:.85rem}
+
+  /* hero */
+  .hero{padding:72px 0 48px;background:
+    radial-gradient(1200px 400px at 20% -10%, var(--accent-soft), transparent 60%),
+    radial-gradient(900px 380px at 90% 0%, #f0fdf9, transparent 55%)}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:.8rem;font-weight:700;letter-spacing:.06em;
+    text-transform:uppercase;color:var(--accent-strong);background:var(--accent-soft);border:1px solid var(--accent-line);
+    padding:6px 12px;border-radius:999px}
+  .hero h1{font-size:clamp(2rem,5vw,3.25rem);line-height:1.12;letter-spacing:-.02em;margin:20px 0 16px;max-width:760px}
+  .hero h1 em{font-style:normal;color:var(--accent)}
+  .hero p.lede{font-size:1.125rem;color:var(--ink-2);max-width:680px;margin:0 0 28px}
+  .cta-row{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:18px}
+  .fineprint{font-size:.85rem;color:var(--ink-3)}
+  .hero-shot{margin:44px 0 0;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);background:#fff}
+  .hero-shot img{display:block;width:100%;height:auto}
+  .hero-shot figcaption{padding:12px 18px;font-size:.85rem;color:var(--ink-3);border-top:1px solid var(--line)}
+
+  /* trust strip */
+  .strip{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--bg-soft)}
+  .strip-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:26px 0}
+  @media (max-width:720px){.strip-grid{grid-template-columns:repeat(2,1fr)}}
+  .stat b{display:block;font-size:1.5rem;letter-spacing:-.02em;color:var(--accent-strong)}
+  .stat span{font-size:.85rem;color:var(--ink-2)}
+
+  /* sections */
+  section{padding:72px 0}
+  section.alt{background:var(--bg-soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  h2{font-size:clamp(1.5rem,3vw,2rem);letter-spacing:-.02em;margin:0 0 8px}
+  .kicker{font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-strong);margin:0 0 10px}
+  .sub{color:var(--ink-2);max-width:640px;margin:0 0 36px}
+
+  /* features */
+  .feat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  @media (max-width:1000px){.feat-grid{grid-template-columns:repeat(2,1fr)}}
+  @media (max-width:620px){.feat-grid{grid-template-columns:1fr}}
+  .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);transition:border-color .15s ease}
+  .card:hover{border-color:var(--accent-line)}
+  .card .ic{width:40px;height:40px;border-radius:10px;background:var(--accent-soft);border:1px solid var(--accent-line);
+    display:flex;align-items:center;justify-content:center;color:var(--accent-strong);margin-bottom:14px}
+  .card h3{font-size:1rem;margin:0 0 6px}
+  .card p{font-size:.9rem;color:var(--ink-2);margin:0}
+
+  /* screenshots */
+  .shot-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+  @media (max-width:760px){.shot-grid{grid-template-columns:1fr}}
+  figure.shot{margin:0;background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+  figure.shot img{display:block;width:100%;height:auto}
+  figure.shot figcaption{padding:12px 16px;font-size:.88rem;color:var(--ink-2);border-top:1px solid var(--line)}
+  figure.shot figcaption b{color:var(--ink)}
+  .marquee{margin-top:28px;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+  .marquee img{display:block;width:100%;height:auto}
+
+  /* download */
+  .dl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:28px}
+  @media (max-width:900px){.dl-grid{grid-template-columns:1fr}}
+  .dl{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px}
+  .dl h3{margin:0;font-size:1.05rem;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .dl .badge{font-size:.68rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--accent-strong);
+    background:var(--accent-soft);border:1px solid var(--accent-line);padding:2px 8px;border-radius:999px}
+  .dl p{margin:0;font-size:.88rem;color:var(--ink-2)}
+  .dl code.sha{display:block;font:12px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink-2);
+    background:var(--code-bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;word-break:break-all}
+  .dl .btn{align-self:flex-start}
+  .steps{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow)}
+  .steps ol{margin:0;padding-left:22px;color:var(--ink-2);font-size:.94rem}
+  .steps li{margin-bottom:10px}
+  .steps li:last-child{margin-bottom:0}
+  .steps code{background:var(--code-bg);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:.85em}
+
+  /* verify */
+  .table-scroll{max-width:100%;overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:#fff;box-shadow:var(--shadow)}
+  table.gates{width:100%;border-collapse:collapse;font-size:.92rem;min-width:560px}
+  table.gates th,table.gates td{text-align:left;padding:11px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+  table.gates th{background:var(--bg-soft);font-size:.8rem;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-3)}
+  table.gates tr:last-child td{border-bottom:0}
+  table.gates td:last-child{white-space:nowrap}
+  .pass{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--accent-strong)}
+  .pass .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  pre.sums{background:var(--code-bg);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;
+    font:12.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink-2);overflow-x:auto;margin:20px 0 0}
+  .note{font-size:.85rem;color:var(--ink-3);margin-top:14px}
+
+  /* privacy */
+  .two-col{display:grid;grid-template-columns:1.1fr .9fr;gap:24px;align-items:start}
+  @media (max-width:860px){.two-col{grid-template-columns:1fr}}
+  .plist{margin:0;padding:0;list-style:none;display:grid;gap:12px}
+  .plist li{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:.94rem;color:var(--ink-2);box-shadow:var(--shadow)}
+  .plist li b{color:var(--ink)}
+  .promo-tile{max-width:440px}
+
+  /* honest notes */
+  .honest{background:#fffbeb;border:1px solid #fde68a;border-radius:var(--radius);padding:18px 20px;font-size:.9rem;color:#713f12}
+  .honest ul{margin:8px 0 0;padding-left:20px}
+  .honest li{margin-bottom:6px}
+  .honest a{color:#92400e;font-weight:600}
+  .honest code{background:rgba(255,255,255,.6);border-radius:4px;padding:1px 5px}
+
+  /* docs chips */
+  .chip-row{display:flex;flex-wrap:wrap;gap:10px}
+  .chip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;border-radius:999px;
+    padding:8px 16px;font-size:.88rem;font-weight:600;color:var(--ink-2);transition:border-color .15s ease,color .15s ease}
+  .chip:hover{border-color:var(--accent-line);color:var(--accent-strong);text-decoration:none}
+
+  /* footer */
+  footer.site{margin-top:auto;border-top:1px solid var(--line);background:var(--bg-soft);
+    padding-bottom:env(safe-area-inset-bottom)}
+  .foot{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:22px 0;font-size:.88rem;color:var(--ink-3)}
+  .foot nav{display:flex;flex-wrap:wrap;gap:18px}
+  .foot a{color:var(--ink-2);font-weight:600}
+  .foot a:hover{color:var(--accent-strong);text-decoration:none}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site">
+  <div class="wrap nav">
+    <a class="brand" href="#top" aria-label="Local Writing Assistant home">
+      <img src="./assets/icon-128.png" alt="" width="30" height="30">
+      <span>Local Writing Assistant</span>
+      <span class="v">v1.10.1</span>
+    </a>
+    <nav class="nav-links" aria-label="Section navigation">
+      <a href="#features">Features</a>
+      <a href="#screenshots">Screenshots</a>
+      <a href="#download">Download</a>
+      <a href="#verify">Verify</a>
+      <a href="#privacy">Privacy</a>
+    </nav>
+    <a class="btn btn-ghost btn-sm" href="https://github.com/kimpearce888/local-writing-assistant">GitHub</a>
+    <a class="btn btn-primary btn-sm" href="#download">Download</a>
+  </div>
+</header>
+
+<main id="main">
+  <span id="top"></span>
+
+  <!-- HERO -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap">
+      <span class="eyebrow">Production release · v1.10.1</span>
+      <h1 id="hero-title">AI writing help that <em>never leaves your machine</em>.</h1>
+      <p class="lede">Grammar, rewrite, continue and summarize in every editor in your browser — powered by
+        LM Studio or Ollama running on your own computer. No cloud. No telemetry. No account.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#download">Download v1.10.1</a>
+        <a class="btn btn-ghost" href="https://github.com/kimpearce888/local-writing-assistant#readme">Read the documentation</a>
+      </div>
+      <p class="fineprint">Windows and Linux · Chrome / Chromium · MIT licensed · works fully offline with the built-in rule engine</p>
+      <figure class="hero-shot">
+        <img src="./assets/store-1-sidepanel-rewrite.png" width="1280" height="800"
+             alt="The rewrite side panel docked next to a web editor, showing a completed AI rewrite with Accept and Dismiss buttons">
+        <figcaption>A real rewrite produced by a local model in the docked side panel — captured from actual use, not a mock-up.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- TRUST STRIP -->
+  <div class="strip" role="region" aria-label="Project statistics">
+    <div class="wrap strip-grid">
+      <div class="stat"><b>208 / 208</b><span>unit tests passing</span></div>
+      <div class="stat"><b>24 / 24</b><span>human-like E2E scenarios</span></div>
+      <div class="stat"><b>~90</b><span>offline rules, zero latency</span></div>
+      <div class="stat"><b>0</b><span>telemetry and third-party calls</span></div>
+    </div>
+  </div>
+
+  <!-- FEATURES -->
+  <section id="features" aria-labelledby="features-title">
+    <div class="wrap">
+      <p class="kicker">What it does</p>
+      <h2 id="features-title">Everything you expect from a writing assistant — without the cloud</h2>
+      <p class="sub">An original local-first design. The extension watches the page for editors and offers
+        Grammarly-style inline suggestions plus a rewrite side panel; the model is yours, so the privacy promise
+        holds by construction.</p>
+      <div class="feat-grid">
+        <div class="card">
+          <div class="ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+          <h3>Real-time checking</h3>
+          <p>Debounced grammar, spelling, punctuation and clarity analysis in any web editor, with colored inline underlines and hover-to-open suggestion cards.</p>
+        </div>
+        <div class="card">
+          <div class="ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11l-1 8.5L18.5 10H12z"/></svg></div>
+          <h3>Offline fast-check</h3>
+          <p>About 90 deterministic local rules catch misspellings, doubled words, a/an mistakes and spacing instantly — even when the model is offline.</p>
+        </div>
+        <div class="card">
+          <div class="ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></svg></div>
+          <h3>Rewrite and continue</h3>
+          <p>25 rewrite operations, 19 tone transformations and style-matched continuation in the side panel — 100% from your local model.</p>
+        </div>
+        <div class="card">
+          <div class="ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3l4 4L8 20l-5 1 1-5z"/></svg></div>
+          <h3>Editable suggestions</h3>
+          <p>Tweak any replacement before applying it. Accept one, accept all, or dismiss — suggestion cards are fully editable.</p>
+        </div>
+        <div class="card">
+          <div class="ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l6-6-6-6"/><path d="M12 19h8"/></svg></div>
+          <h3>Snippets</h3>
+          <p>Type a shortcut like <b>;sig</b> anywhere and it expands instantly. Unlimited, local, works in every editor; export and import as JSON.</p>
+        </div>
+        <div class="card">
+          <div class="ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></div>
+          <h3>Double-click synonyms</h3>
+          <p>A thesaurus card in any editor or from the panel; click a synonym to replace the word on the spot.</p>
+        </div>
+        <div class="card">
+          <div class="ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-8"/><path d="M22 20H2"/></svg></div>
+          <h3>Scores and stats</h3>
+          <p>Correctness, Clarity, Engagement and Delivery scores, word and sentence counts, Flesch readability and vocabulary richness — computed locally.</p>
+        </div>
+        <div class="card">
+          <div class="ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7"/><path d="M4 10V3"/><path d="M12 21v-9"/><path d="M12 8V3"/><path d="M20 21v-5"/><path d="M20 12V3"/><path d="M2 14h4"/><path d="M10 8h4"/><path d="M18 16h4"/></svg></div>
+          <h3>Goals and controls</h3>
+          <p>Dialect, audience, formality and domain tune every check; custom dictionary, per-site pause, diagnostics and light/dark mode.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREENSHOTS -->
+  <section id="screenshots" class="alt" aria-labelledby="shots-title">
+    <div class="wrap">
+      <p class="kicker">Screenshots</p>
+      <h2 id="shots-title">Real captures from real use</h2>
+      <p class="sub">Every image below is a genuine capture from the 24-scenario end-to-end test campaign — nothing staged.</p>
+      <div class="shot-grid">
+        <figure class="shot">
+          <img src="./assets/store-2-inline-underlines.png" width="1280" height="800" loading="lazy"
+               alt="A live email editor where misspelled words are underlined inline while typing">
+          <figcaption><b>Inline underlines</b> — the offline fast-check and the model merge into one suggestion stream while you type.</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="./assets/store-3-options-page.png" width="1280" height="800" loading="lazy"
+               alt="The options page showing the local model endpoint configuration and the snippets manager">
+          <figcaption><b>Options page</b> — point the assistant at your local endpoint and manage snippets, dictionary and goals.</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="./assets/store-4-context-menu.png" width="1280" height="800" loading="lazy"
+               alt="The right-click context menu on a text selection showing the Local Writing Assistant submenu with Rewrite, Continue, Explain and Summarize">
+          <figcaption><b>Context menu</b> — select any text, right-click, and send it to Rewrite, Continue, Explain or Summarize.</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="./assets/store-1-sidepanel-rewrite.png" width="1280" height="800" loading="lazy"
+               alt="The side panel showing a finished rewrite with the Accept and Dismiss actions">
+          <figcaption><b>Side panel rewrite</b> — the result lands in the panel docked beside the page you are writing in.</figcaption>
+        </figure>
+      </div>
+      <div class="marquee">
+        <img src="./assets/promo-marquee-1400x560.png" width="1400" height="560" loading="lazy"
+             alt="Promotional banner for Local Writing Assistant listing privacy, offline fast-check and snippets as key features">
+      </div>
+    </div>
+  </section>
+
+  <!-- DOWNLOAD -->
+  <section id="download" aria-labelledby="dl-title">
+    <div class="wrap">
+      <p class="kicker">Download</p>
+      <h2 id="dl-title">Get v1.10.1</h2>
+      <p class="sub">All artifacts are published on the
+        <a href="https://github.com/kimpearce888/local-writing-assistant/releases/tag/v1.10.1">GitHub release for v1.10.1</a>
+        and were built by CI from the tagged source. SHA-256 checksums are listed below and attached to the release.</p>
+      <div class="dl-grid">
+        <div class="dl">
+          <h3>Windows <span class="badge">installer zip</span></h3>
+          <p>Native host EXE, install and uninstall scripts, the built extension and documentation.</p>
+          <code class="sha">SHA-256<br>6bd54f54f12aa9c8fddae1937ec0c589a8404f4183c516c3eef844c1bbbe2253</code>
+          <a class="btn btn-primary" href="https://github.com/kimpearce888/local-writing-assistant/releases/download/v1.10.1/Local-Writing-Assistant-Windows.zip">Download for Windows</a>
+          <p class="fineprint">2.43 MB · zip</p>
+        </div>
+        <div class="dl">
+          <h3>Linux <span class="badge">installer zip</span></h3>
+          <p>Native host binary, install and uninstall shell scripts, the built extension and documentation.</p>
+          <code class="sha">SHA-256<br>9d4d2f4a379b1e46c58c27a408a21b21cd4201964d02be63cc67f77b9e384925</code>
+          <a class="btn btn-primary" href="https://github.com/kimpearce888/local-writing-assistant/releases/download/v1.10.1/Local-Writing-Assistant-Linux.zip">Download for Linux</a>
+          <p class="fineprint">2.38 MB · zip</p>
+        </div>
+        <div class="dl">
+          <h3>Extension only <span class="badge">CWS zip</span></h3>
+          <p>The unpacked extension with manifest.json at the archive root — upload-ready for the Chrome Web Store developer dashboard.</p>
+          <code class="sha">SHA-256<br>4376c75b83eecc0a8a828f415d374adb024690c1dc5a0100dc2aa92754e0736e</code>
+          <a class="btn btn-primary" href="https://github.com/kimpearce888/local-writing-assistant/releases/download/v1.10.1/Local-Writing-Assistant-extension-1.10.1-cws.zip">Download CWS zip</a>
+          <p class="fineprint">73 KB · zip</p>
+        </div>
+      </div>
+      <div class="steps">
+        <h3 style="margin:0 0 14px;font-size:1.05rem">Install in four steps</h3>
+        <ol>
+          <li>Download the ZIP for your platform and unzip it.</li>
+          <li>Run the installer to register the native host: <code>install.ps1</code> or <code>install.bat</code> on Windows, <code>install.sh</code> on Linux.</li>
+          <li>Load the extension: open <code>chrome://extensions</code>, enable Developer mode, choose <b>Load unpacked</b> and pick the included <code>extension</code> folder.</li>
+          <li>Open the options page and point it at your local model endpoint — LM Studio: <code>http://localhost:1234/v1</code>, Ollama: <code>http://localhost:11434/v1</code>, or any OpenAI-compatible local server.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- VERIFY -->
+  <section id="verify" class="alt" aria-labelledby="verify-title">
+    <div class="wrap">
+      <p class="kicker">Verification</p>
+      <h2 id="verify-title">Every quality gate, re-run on the release tree</h2>
+      <p class="sub">The full record — including reproduction commands — lives in
+        <a href="https://github.com/kimpearce888/local-writing-assistant/blob/main/docs/RELEASE-1.10.1.md">docs/RELEASE-1.10.1.md</a>.</p>
+      <div class="table-scroll" role="region" aria-label="Quality gates table" tabindex="0">
+        <table class="gates">
+          <thead><tr><th scope="col">Gate</th><th scope="col">Result</th></tr></thead>
+          <tbody>
+            <tr><td>Extension typecheck</td><td><span class="pass"><span class="dot"></span>PASS</span></td></tr>
+            <tr><td>Test-suite typecheck</td><td><span class="pass"><span class="dot"></span>PASS</span></td></tr>
+            <tr><td>Unit tests</td><td><span class="pass"><span class="dot"></span>208 / 208</span></td></tr>
+            <tr><td>Native host tests (Go)</td><td><span class="pass"><span class="dot"></span>PASS — lmstudio, protocol, security</span></td></tr>
+            <tr><td>Integration suite (Go)</td><td><span class="pass"><span class="dot"></span>PASS — mock-mode host flows</span></td></tr>
+            <tr><td>Network audit</td><td><span class="pass"><span class="dot"></span>PASS — 78 files, no forbidden patterns</span></td></tr>
+            <tr><td>Security audit</td><td><span class="pass"><span class="dot"></span>PASS — 183 files, no forbidden patterns</span></td></tr>
+            <tr><td>Removability probe</td><td><span class="pass"><span class="dot"></span>7 / 7 — removal-safe</span></td></tr>
+            <tr><td>Human-like E2E</td><td><span class="pass"><span class="dot"></span>24 / 24 — evidence in test-evidence/</span></td></tr>
+            <tr><td>Extension production build</td><td><span class="pass"><span class="dot"></span>PASS — vite, content.js 71.5 kB</span></td></tr>
+            <tr><td>ZIP content audit</td><td><span class="pass"><span class="dot"></span>PASS — no node_modules, .git, test-lab, tests or .map files</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <pre class="sums" aria-label="SHA-256 checksums of the release assets">SHA-256 checksums of the GitHub Release assets (attached to the release as SHA256SUMS.txt):
+
+9d4d2f4a379b1e46c58c27a408a21b21cd4201964d02be63cc67f77b9e384925  Local-Writing-Assistant-Linux.zip
+6bd54f54f12aa9c8fddae1937ec0c589a8404f4183c516c3eef844c1bbbe2253  Local-Writing-Assistant-Windows.zip
+4376c75b83eecc0a8a828f415d374adb024690c1dc5a0100dc2aa92754e0736e  Local-Writing-Assistant-extension-1.10.1-cws.zip</pre>
+      <p class="note">Reproduce locally with <code>npm run build:extension &amp;&amp; npm run build:native &amp;&amp; npm run build:native:linux &amp;&amp; npm run package</code> (Go toolchain required for the native host).</p>
+    </div>
+  </section>
+
+  <!-- PRIVACY -->
+  <section id="privacy" aria-labelledby="privacy-title">
+    <div class="wrap">
+      <p class="kicker">Privacy</p>
+      <h2 id="privacy-title">Private by construction, not by promise</h2>
+      <p class="sub">The architecture makes the privacy claim checkable: there is no cloud component to trust.</p>
+      <div class="two-col">
+        <ul class="plist">
+          <li><b>No cloud, no account, no analytics, no remote code.</b> MV3 with the content security policy locked to <b>script-src 'self'</b> — verified by the repo's security audit.</li>
+          <li><b>The only network endpoint is yours.</b> The extension talks to a helper process on your machine, which talks to the model server you configured on localhost.</li>
+          <li><b>Minimum permissions.</b> storage, nativeMessaging, contextMenus, sidePanel, activeTab — no tabs, no webRequest, no broad host permissions.</li>
+          <li><b>Reads only what you send.</b> Text is taken from the focused editable element when you invoke an action — the content script does not browse or collect page content.</li>
+          <li><b>Works offline.</b> If the model is down, the offline rule engine keeps checking your writing with zero network dependency.</li>
+        </ul>
+        <div>
+          <img class="promo-tile" src="./assets/promo-tile-440x280.png" width="440" height="280" loading="lazy"
+               alt="Small promotional tile for Local Writing Assistant with trust highlights: no cloud, no telemetry, local model">
+          <p class="note" style="margin-top:16px">Full data-handling disclosures and per-permission justifications:
+            <a href="https://github.com/kimpearce888/local-writing-assistant/blob/main/PRIVACY.md">PRIVACY.md</a> ·
+            <a href="https://github.com/kimpearce888/local-writing-assistant/blob/main/docs/STORE-LISTING.md">docs/STORE-LISTING.md</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HONEST NOTES -->
+  <section class="alt" aria-labelledby="honest-title">
+    <div class="wrap">
+      <p class="kicker">Transparency</p>
+      <h2 id="honest-title">What is verified — and what is not</h2>
+      <div class="honest" style="margin-top:20px">
+        <strong>Honest remainder, kept up to date on purpose:</strong>
+        <ul>
+          <li>Windows installers were exercised on Linux only (no Windows machine in the build environment); the static audit — chain of custody, byte-identical rebuild check, EXE string scan, full installer read — is committed at <a href="https://github.com/kimpearce888/local-writing-assistant/blob/main/docs/WINDOWS-STATIC-AUDIT.md">docs/WINDOWS-STATIC-AUDIT.md</a>.</li>
+          <li>The CRX3 artifact and the enterprise <code>update.xml</code> feed are published by CI only when the maintainer's signing key is configured as a repository secret; without it this site serves the unpacked extension only.</li>
+          <li>A fresh live Ollama install is a deployment-time check. The wire format is verified by tests (<code>tests/ollama_live_test.go</code>) and an archived real-model run is kept in <code>test-evidence/OLLAMA-LIVE-TEST.txt</code>.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- DOCS -->
+  <section aria-labelledby="docs-title">
+    <div class="wrap">
+      <p class="kicker">Documentation</p>
+      <h2 id="docs-title">Dig deeper</h2>
+      <div class="chip-row" style="margin-top:24px">
+        <a class="chip" href="https://github.com/kimpearce888/local-writing-assistant#readme">README</a>
+        <a class="chip" href="https://github.com/kimpearce888/local-writing-assistant/blob/main/CHANGELOG.md">Changelog</a>
+        <a class="chip" href="https://github.com/kimpearce888/local-writing-assistant/blob/main/PRIVACY.md">Privacy</a>
+        <a class="chip" href="https://github.com/kimpearce888/local-writing-assistant/blob/main/SECURITY.md">Security</a>
+        <a class="chip" href="https://github.com/kimpearce888/local-writing-assistant/blob/main/docs/RELEASE-1.10.1.md">Release record</a>
+        <a class="chip" href="https://github.com/kimpearce888/local-writing-assistant/blob/main/docs/STORE-LISTING.md">Store listing draft</a>
+        <a class="chip" href="https://github.com/kimpearce888/local-writing-assistant/blob/main/docs/WINDOWS-STATIC-AUDIT.md">Windows audit</a>
+        <a class="chip" href="https://github.com/kimpearce888/local-writing-assistant/blob/main/DEVELOPMENT.md">Development</a>
+        <a class="chip" href="https://github.com/kimpearce888/local-writing-assistant/blob/main/CONTRIBUTING.md">Contributing</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="wrap foot">
+    <div>Local Writing Assistant — MIT License — built to keep your words yours.</div>
+    <nav aria-label="Footer links">
+      <a href="https://github.com/kimpearce888/local-writing-assistant">Source</a>
+      <a href="https://github.com/kimpearce888/local-writing-assistant/issues">Issues</a>
+      <a href="https://github.com/kimpearce888/local-writing-assistant/releases/tag/v1.10.1">v1.10.1</a>
+    </nav>
+  </div>
+  <div class="wrap" style="padding-bottom:18px;font-size:.8rem;color:var(--ink-3)">This site is fully static — no cookies, no analytics, no tracking.</div>
+</footer>
+</body>
+</html>
