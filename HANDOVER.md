@@ -127,6 +127,14 @@ Live browser check (what was done in this session):
   `SHA256SUMS.txt` (checksums of the CI-built release assets; the release
   zips differ from the local `dist/` builds because CI uses its own
   toolchain — both are clean-zip audited).
+- Landing-page follow-ups: the network audit went red on main over the
+  site's outbound GitHub links — fixed by adding `site/` to the audit's
+  documented skip list (`70e2c8d`); a stray vitest reporter artifact was
+  removed and `.vitest/` gitignored (`543dbf6`). CI green again after a
+  3-failure streak; README badge + suite table updated to measured
+  counts. 2026-11-28 recycle #4 wiped the clone + Go toolchain mid-flight
+  — recovered by re-cloning and reinstalling Go 1.24.1 (all gates re-run
+  green locally).
 - Verification commands: see `CHANGELOG.md` section `[1.10.1]` and
   `test-evidence/E2E-REPORT.md`; the E2E harness itself lives in `test-lab/`
   (single-call foreground design — it needs Xvfb + the AI shim alive in the
