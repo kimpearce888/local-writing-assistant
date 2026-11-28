@@ -20,6 +20,10 @@
  *     are not runtime code that makes network calls. The audit's
  *     purpose is to verify the extension + native host runtime doesn't
  *     phone home, not to flag every URL string in installer config.
+ *   - site/ — the GitHub Pages landing page. It is published content,
+ *     not runtime code, and its whole purpose is to link OUT (GitHub
+ *     releases, docs, screenshots). It ships in none of the artifacts
+ *     (the zips contain extension/, native host and docs only).
  *   - *.md documentation files — same reasoning.
  *   - package-lock.json / yarn.lock — build-time metadata.
  */
@@ -35,6 +39,7 @@ const SKIP_DIRS = new Set([
   "build",
   ".git",
   "tests",
+  "site", // GitHub Pages landing page — published content, not runtime code; see header note
   "playwright-report",
   "test-results",]);
 const SKIP_FILES = new Set([

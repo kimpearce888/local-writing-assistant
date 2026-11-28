@@ -9,6 +9,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 Everything previously marked "open/skipped/deferred" that could be
 completed in this environment:
 
+- **CI red on main fixed** — the static network audit flagged the new
+  landing page's outbound GitHub links ("non-local URL"), failing every
+  push since the site shipped. The audit's own scope note says it
+  verifies the *extension + native host runtime* doesn't phone home;
+  `site/` is published content that ships in no artifact, so it is now
+  a documented skip in `scripts/network-audit.cjs` (same reasoning as
+  installer config values). Both audits re-run green locally (82 / 201
+  files). Also fixed: `security-audit.cjs` self-skip listed `.js` names
+  while the scripts are `.cjs`.
+- **Docs made truthful about current state** — README version badge
+  1.10.0 → 1.10.1 (link), intro now names Ollama / any OpenAI-compatible
+  server alongside LM Studio, and the suite table now matches measured
+  reality (Vitest 208, Go unit 11, Go integration 16 = 12 pass + 4
+  honest skips without a local Ollama, Playwright 13 — counts taken
+  from actual runs, not memory). WINDOWS-STATIC-AUDIT.md finding 2
+  updated: the Pages site root is LIVE (200); only `update.xml` +
+  `extension.crx` still 404 pending the `CRX_SIGNING_KEY` secret.
+
 - **GitHub Pages landing page live** — the project site
   (`https://kimpearce888.github.io/local-writing-assistant/`) 404'd
   because the `pages.yml` workflow published only the unpacked

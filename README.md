@@ -3,13 +3,13 @@
 [![CI](https://github.com/kimpearce888/local-writing-assistant/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kimpearce888/local-writing-assistant/actions/workflows/ci.yml)
 [![E2E](https://img.shields.io/badge/E2E-13%2F13%20passing-brightgreen.svg)](#testing)
 [![Release](https://github.com/kimpearce888/local-writing-assistant/actions/workflows/release.yml/badge.svg)](https://github.com/kimpearce888/local-writing-assistant/releases)
-[![Version](https://img.shields.io/badge/version-1.10.0-blue.svg)](https://github.com/kimpearce888/local-writing-assistant/releases/tag/v1.10.0)
+[![Version](https://img.shields.io/badge/version-1.10.1-blue.svg)](https://github.com/kimpearce888/local-writing-assistant/releases/tag/v1.10.1)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![No cloud](https://img.shields.io/badge/runtime-no%20cloud%20AI-1f6feb.svg)](PRIVACY.md)
 
-A **fully local** AI writing assistant for Chrome / Chromium on Windows and Linux, powered by [LM Studio](https://lmstudio.ai).
+A **fully local** AI writing assistant for Chrome / Chromium on Windows and Linux, powered by [LM Studio](https://lmstudio.ai), Ollama, or any OpenAI-compatible local model server.
 
-Your text never leaves your computer. No cloud AI, no telemetry, no account. The only engine is LM Studio running on your own machine — the architecture makes the privacy promise unbreakable by construction.
+Your text never leaves your computer. No cloud AI, no telemetry, no account. The only engine is a model server running on your own machine (LM Studio, Ollama or any OpenAI-compatible local server) — the architecture makes the privacy promise unbreakable by construction.
 
 <p align="center">
   <img src="docs/screenshots/suggestion-popup.png" alt="Inline grammar suggestion popup over a real email compose UI — the word 'don\'t have' is underlined and a popup offers Replace / Ignore / Add to dictionary" width="720" />
@@ -186,10 +186,10 @@ npm test                  # all suites
 
 | Suite | What it covers | Count |
 |---|---|---|
-| Vitest | AI parser, text utils, stale-result protection, sensitive-field detection, prompts, settings validation, UTF-8 truncation, prompt-injection sanitizer, concurrency limiter | 72 |
-| Go unit | Native-messaging protocol, security allowlists (incl. adversarial URL encodings), payload clamps, redirect + parameter clamps | 16 |
-| Go integration | Wire-protocol round-trip against built host binary, mock-AI mode | 12 |
-| Playwright E2E | Real Chrome + mock AI: popup, textarea, contenteditable, replace, password skip, prompt-injection safety, ignore, scroll, side-panel, pause-site | 10 |
+| Vitest | AI response validation + issue-offset reconciliation, offline rule engine, text utils, stale-result protection, sensitive-field detection, prompts + prompt-injection sanitizer, settings validation, UTF-8 truncation, tone/score/goals, snippets, concurrency limiter | 208 |
+| Go unit | Native-messaging protocol, security allowlists (incl. adversarial URL encodings), payload clamps, LM Studio + Ollama-compat client | 11 |
+| Go integration | Wire-protocol round-trip against built host binary, mock-AI mode; the 4 live-Ollama cases skip honestly when no local Ollama is installed | 16 (12 pass + 4 skip) |
+| Playwright E2E | Real Chrome + mock AI: popup, textarea, contenteditable, replace, password skip, prompt-injection safety, ignore, scroll, side-panel, pause-site | 13 |
 
 All run on every push/PR via GitHub Actions. The E2E suite uses `LOCAL_MOCK_AI=true` so it runs without a real LM Studio — fully reproducible in CI.
 

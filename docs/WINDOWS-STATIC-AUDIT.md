@@ -102,13 +102,17 @@ Findings:
    `update.xml` URL but labels it `codebase=`. The actual XML is correct
    (`codebase="$crxUrlBase"`). Fixed in `installer/install.ps1` post-release;
    the released zip predates this one-word fix (functionally identical).
-2. **(real, documented — not fixable here)** The default
-   `-UpdateUrlBase https://kimpearce888.github.io/local-writing-assistant`
-   currently **404s** (checked live from this environment: both the site
-   root and `/update.xml` return 404). Mode A therefore cannot work out of
-   the box today: enabling it requires (a) the GitHub Pages deployment of
-   `update.xml` + a signed `extension.crx`, and (b) the developer's own
-   signing key (the CRX3 intentional-skip). Operators must pass
+2. **(partially resolved since the audit ran; remainder unchanged)** The
+   default `-UpdateUrlBase
+   https://kimpearce888.github.io/local-writing-assistant`: the **site
+   root is LIVE now** (the pages.yml workflow publishes a landing page +
+   the unpacked extension since commits 0b98a46/dacf373 — re-checked
+   live: root returns 200). What still 404s is `/update.xml` and
+   `/extension.crx`, because the workflow publishes those only when the
+   `CRX_SIGNING_KEY` repository secret is set. Mode A therefore still
+   cannot work out of the box today: enabling it requires (a) the
+   developer's own signing key configured as that secret (the CRX3
+   intentional-skip). Operators must pass
    `-UpdateUrlBase` pointing at their own HTTPS host with a real CRX.
    Documented in RELEASE-1.10.1.md §4 and HANDOVER §5.
 3. **(by design)** Mode B fallback instructions are printed when Mode A is

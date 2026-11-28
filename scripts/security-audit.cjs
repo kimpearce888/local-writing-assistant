@@ -19,7 +19,7 @@ const path = require("node:path");
 
 const ROOT = path.resolve(__dirname, "..");
 const SKIP_DIRS = new Set(["node_modules", "dist", "build", "dist-stage", ".git", "playwright-report", "test-results"]);
-const SKIP_FILES = new Set(["security-audit.js", "network-audit.js"]);
+const SKIP_FILES = new Set(["security-audit.cjs", "network-audit.cjs"]);
 
 const FORBIDDEN = [
   { name: "eval()", regex: /\beval\s*\(/g, exts: [".ts", ".tsx", ".js", ".jsx"] },
