@@ -59,3 +59,7 @@ logs/
 .DS_Store
 
 test-lab/.venv/
+
+# bun resolution files — project tracks npm package-lock.json
+bun.lock
+extension/bun.lock
