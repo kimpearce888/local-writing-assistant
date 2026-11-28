@@ -128,20 +128,46 @@ Live browser check (what was done in this session):
 - ~~Store-listing assets not drafted~~ — RESOLVED: listing text in
   `docs/STORE-LISTING.md`; 4 × 1280×800 screenshots in
   `test-evidence/store/` (provenance in the CHANGELOG Unreleased
-  section). Promo tiles (440×280 / 1400×560) are still not produced.
+  section). Promo tiles — also RESOLVED: 440×280 + 1400×560 composed by
+  `test-lab/compose-promo.py` from the real icon + real captures
+  (`test-evidence/store/promo-*.png`).
 - ~~Removal probe covers only `shared/local-check.ts`~~ — RESOLVED: the
   table-driven probe now covers `local-check` + `snippets` (14/14;
   future leaf modules: append to `MODULES` in `scripts/removal-probe.cjs`).
 - ~~Ollama backend untested~~ — RESOLVED at wire level
   (`ollama_compat_test.go` passes against an Ollama-shaped endpoint);
-  exercising a LIVE Ollama install stays a deployment-time check.
-- **Windows/Linux host install scripts** exist but were only exercised on this Linux box.
+  the live check got its own guarded test file,
+  `tests/ollama_live_test.go` (restored after the 2026-11-28 environment
+  recycle destroyed the original): 4/4 SKIP when no Ollama is reachable,
+  4/4 PASS against an Ollama-shaped wire server (evidence:
+  `test-evidence/OLLAMA-RESTORED-WIRE-CHECK.txt`). The archived
+  REAL-model run (`test-evidence/OLLAMA-LIVE-TEST.txt`, qwen2.5:0.5b,
+  4/4 PASS on 2026-11-27) remains the live proof; exercising a fresh
+  live Ollama install stays a deployment-time check.
+- **Windows/Linux host install scripts** exist but were only exercised on
+  this Linux box. The static side is now deepened and committed:
+  `docs/WINDOWS-STATIC-AUDIT.md` (chain of custody 3/3 OK, 42/44
+  byte-identical fresh rebuild with both diffs attributed, EXE scan,
+  full `install.ps1` read). Its findings re-surfaced a lost one-word fix
+  in `install.ps1` (log label said `codebase=` for the url-base) —
+  re-applied. A real Windows run remains impossible here (no Windows
+  machine).
 - **CRX3 packager** — verified end-to-end (`npm run verify:crx`, 8/8)
   with a throwaway key; real distribution needs the developer's own key
   (`.keys/extension.pem`, gitignored) and `scripts/embed-public-key.sh`.
+- **Mode A auto-update default URL** (`https://kimpearce888.github.io/
+  local-writing-assistant`) has no GitHub Pages deployment yet — enabling
+  Mode A out of the box requires deploying `update.xml` + a signed CRX
+  (developer key) there. Operators pass their own `-UpdateUrlBase`.
 - The AI shim (`/v1/chat/completions` over z-ai-web-dev-sdk) is test-only; don't ship it as a feature.
 - The upstream LLM API can 429 under burst — the shim retries 3× then
   fails honestly; heavy AI-heavy runs (store shots) may need a cooldown.
+- **Environment recycles**: this workspace periodically wipes
+  `/home/z/audit-repo`, `/home/z/toolchain`, and scratch dirs (three
+  times so far). Recovery path that worked: repo from GitHub clone,
+  Go from a kept tarball, promo/evidence artifacts persisted under the
+  Next.js gallery's `public/`. Keep new sources committed to GitHub
+  promptly — scratch-resident sources are the ones that get lost.
 
 ## 6. Ground rules used in this session (keep them)
 

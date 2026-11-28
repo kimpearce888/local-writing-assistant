@@ -293,7 +293,7 @@ $updateXml = @"
 </gupdate>
 "@
 $updateXml | Out-String | ForEach-Object { Write-FileNoBom -Path $updateXmlPath -Content $_ }
-Write-OK "update.xml written: $updateXmlPath (version=$extVersion, codebase=$updateUrlBase)"
+Write-OK "update.xml written: $updateXmlPath (version=$extVersion, url-base=$updateUrlBase)"
 
 # ---------------------------------------------------------------------------
 # 9. Mode A: try to register enterprise force-install policy.

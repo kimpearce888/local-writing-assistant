@@ -89,4 +89,16 @@ the options page at your local model endpoint.
 4. `store-4-context-menu.png` — the native context menu with the Local
    Writing Assistant submenu over a selection, side panel docked.
 
-Small promo tile 440×280 and marquee 1400×560 are still not produced.
+Promo graphics — RESOLVED: both CWS sizes are composed from the real
+icon + real captures by `test-lab/compose-promo.py` (pure Pillow, no
+network):
+
+- `test-evidence/store/promo-tile-440x280.png` — small promo tile,
+  brand gradient, product title, three trust pills, and a framed inset
+  of the real RESULT card capture.
+- `test-evidence/store/promo-marquee-1400x560.png` — marquee, headline +
+  subtitle, value copy, three feature pills, version footer, layered
+  real side-panel and textarea-page captures.
+
+Regenerate with `python3 test-lab/compose-promo.py` from the repo root
+(requires Pillow; outputs land in `test-evidence/store/`).

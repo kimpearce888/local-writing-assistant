@@ -1,0 +1,48 @@
+Restored ollama_live_test.go — verification runs (2026-11-28)
+==============================================================
+
+Background: the original tests/ollama_live_test.go was lost when the
+environment recycled /home/z/audit-repo. Its archived REAL run (2026-11-27,
+real Ollama at 127.0.0.1:11434 with qwen2.5:0.5b-instruct, 4/4 PASS) is in
+public/evidence/OLLAMA-LIVE-TEST.txt. This file documents the restored
+test source being verified in THIS environment:
+
+Run 1 — skip guard (no Ollama running): 4/4 SKIP, honest deployment-time posture
+----------------------------------------------------------------
+    ollama_live_test.go:155: live Ollama not reachable at http://127.0.0.1:11434
+      (dial tcp 127.0.0.1:11434: connect: connection refused)
+      — deployment-time check, skipped  (all four TestLiveOllama_* tests SKIP)
+PASS
+
+Run 2 — happy path against a local Ollama-SHAPED wire server on 11434
+(same /v1/models + /v1/chat/completions contract, canned qwen2.5-shaped replies;
+this proves the restored test's request/response handling and JSON assertions
+end-to-end. It is a WIRE-FAKE, not real inference — the real-model run is the
+archived 2026-11-27 evidence above.)
+----------------------------------------------------------------
+native host integration tests starting
+=== RUN   TestLiveOllama_CheckConnection
+    ollama_live_test.go:155: ollama probe: http://127.0.0.1:11434 answered HTTP 200
+--- PASS: TestLiveOllama_CheckConnection (0.00s)
+=== RUN   TestLiveOllama_GetModels
+    ollama_live_test.go:159: ollama probe: http://127.0.0.1:11434 answered HTTP 200
+    ollama_live_test.go:185: live model list: 1 model(s), found "qwen2.5:0.5b-instruct"
+--- PASS: TestLiveOllama_GetModels (0.00s)
+=== RUN   TestLiveOllama_GrammarCheck_RealModel
+    ollama_live_test.go:192: ollama probe: http://127.0.0.1:11434 answered HTTP 200
+    ollama_live_test.go:197: live grammar_check response: {"raw":"{\"grammar\": \"The sentence \\\"I think we should ship the release tomorrow\\\" is grammatically correct.\"}"}
+--- PASS: TestLiveOllama_GrammarCheck_RealModel (0.00s)
+=== RUN   TestLiveOllama_Rewrite_RealModel
+    ollama_live_test.go:207: ollama probe: http://127.0.0.1:11434 answered HTTP 200
+    ollama_live_test.go:212: live rewrite response: {"raw":"{\"rewritten\": \"Could you please send me the report ASAP, thank you.\"}"}
+--- PASS: TestLiveOllama_Rewrite_RealModel (0.00s)
+PASS
+ok  	localwritingassistant.tests	0.007s
+
+Full Go suites under restored Go 1.25.5 toolchain (after env recycle):
+----------------------------------------------------------------
+?   	localwritingassistant.host/internal/logging	[no test files]
+?   	localwritingassistant.host/internal/mock	[no test files]
+ok  	localwritingassistant.host/internal/protocol	0.006s
+ok  	localwritingassistant.host/internal/security	0.003s
+ok  	localwritingassistant.tests	8.093s

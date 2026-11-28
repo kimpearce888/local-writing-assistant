@@ -1,0 +1,18 @@
+native host integration tests starting
+=== RUN   TestLiveOllama_CheckConnection
+ollama probe: http://127.0.0.1:11434 answered HTTP 200
+--- PASS: TestLiveOllama_CheckConnection (1.64s)
+=== RUN   TestLiveOllama_GetModels
+ollama probe: http://127.0.0.1:11434 answered HTTP 200
+    ollama_live_test.go:110: live model list: 1 model(s), found "qwen2.5:0.5b-instruct"
+--- PASS: TestLiveOllama_GetModels (0.43s)
+=== RUN   TestLiveOllama_GrammarCheck_RealModel
+ollama probe: http://127.0.0.1:11434 answered HTTP 200
+    ollama_live_test.go:129: live grammar_check response: {"raw":"{\"grammar\": \"The sentence \"I think we should ship the release tomorrow\" is grammatically correct.\"}"}
+--- PASS: TestLiveOllama_GrammarCheck_RealModel (1.38s)
+=== RUN   TestLiveOllama_Rewrite_RealModel
+ollama probe: http://127.0.0.1:11434 answered HTTP 200
+    ollama_live_test.go:148: live rewrite response: {"raw":"{\"rewritten\": \"Could you please send me the report ASAP, thank you.\"}"}
+--- PASS: TestLiveOllama_Rewrite_RealModel (1.38s)
+PASS
+ok  	localwritingassistant.tests	4.831s

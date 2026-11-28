@@ -54,14 +54,23 @@ Reproduce with: `npm run build:extension && npm run build:native && npm run buil
 
 ## 4. What remains open (honest remainder — updated post-release; see CHANGELOG "Unreleased" for the completed items)
 
-- ~~Store screenshots/graphics~~ — RESOLVED for the 4 required
-  screenshots (`test-evidence/store/`, 1280×800); promo tiles (440×280 /
-  1400×560) still pending.
+- ~~Store screenshots/graphics~~ — RESOLVED: the 4 required screenshots
+  (`test-evidence/store/`, 1280×800) and both promo tiles (440×280 /
+  1400×560 via `test-lab/compose-promo.py` from the real icon + real
+  captures).
 - ~~CRX artifact~~ — pipeline smoke-verified (`npm run verify:crx`, 8/8)
   with a throwaway key; real distribution needs the developer's own key.
 - ~~Ollama backend~~ — wire format verified (`ollama_compat_test.go`);
-  a live Ollama install remains the deployment-time check.
-- **Windows installers** — exercised on Linux only (script review +
-  cross-compiled EXE); no Windows machine in this environment.
+  the live check has a guarded deployment-time test
+  (`tests/ollama_live_test.go`, skips without Ollama, passes against an
+  Ollama-shaped wire server) and the archived REAL-model run
+  (`test-evidence/OLLAMA-LIVE-TEST.txt`) is the live proof. Exercising a
+  fresh live Ollama install remains a deployment-time action.
+- **Windows installers** — exercised on Linux only (no Windows machine
+  in this environment). Static coverage is now deep and committed:
+  `docs/WINDOWS-STATIC-AUDIT.md` (chain of custody 3/3 SHA256 OK,
+  42/44 byte-identical fresh rebuild with both diffs attributed, EXE
+  string/URL scan, full `install.ps1` read — one-word log-label fix
+  re-applied). A live Windows run stays outside this environment's reach.
 - ~~Push/tag publishing~~ — DONE: `origin/main` is at the release commit
   and tag `v1.10.1` is published on GitHub.

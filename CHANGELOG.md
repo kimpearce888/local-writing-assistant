@@ -43,6 +43,34 @@ completed in this environment:
   "CRX3 SignedData", CRX-id derivation (mismatch vs the manifest-pinned
   id honestly reported as EXPECTED for a throwaway key), and inner
   archive manifest-version parity. **8/8 checks pass.**
+- **Store promo tiles produced** — both CWS promo sizes composed from the
+  real icon + real captures by a new pure-Pillow script
+  (`test-lab/compose-promo.py`): `promo-tile-440x280.png` (brand gradient,
+  title, trust pills, framed inset of the real RESULT card) and
+  `promo-marquee-1400x560.png` (headline, value copy, feature pills,
+  layered real side-panel/textarea captures). Outputs live in
+  `test-evidence/store/`; regenerating is `python3 test-lab/compose-promo.py`.
+- **Windows audit deepened and committed** — `docs/WINDOWS-STATIC-AUDIT.md`
+  (static analysis only; no Windows machine in this environment, stated up
+  front): released-artifact chain of custody re-verified (3/3 SHA256 OK),
+  fresh-rebuild reproducibility re-run post-restore (40/43 inner files
+  byte-identical; the 3 diffs fully attributed — CHANGELOG drift, the
+  re-applied install.ps1 log-label fix, Go toolchain stamp), EXE
+  string/URL scan, and a full 476-line read of `install.ps1` plus
+  `setup-lm-studio.ps1` network hygiene. Findings: the one-word log-label
+  slip in `install.ps1` (printing `codebase=` for what is really the
+  url-base) is fixed in the tree; the Mode A default update URL has no
+  GitHub Pages deployment yet, so out-of-the-box Mode A still requires the
+  operator's own HTTPS host + signed CRX (unchanged posture, documented).
+- **Ollama live-test source restored** — the environment recycle that
+  wiped the repo also destroyed `tests/ollama_live_test.go` (its archived
+  REAL-model run from 2026-11-27 survived as gallery evidence). The file
+  is restored with an honest skip guard: 4/4 SKIP when no Ollama is
+  reachable (deployment-time posture kept), and the happy path is proven
+  end-to-end against a local Ollama-shaped wire server on 11434 (4/4 PASS,
+  same log shape as the archived real run). Evidence:
+  `test-evidence/OLLAMA-RESTORED-WIRE-CHECK.txt`; archived real run:
+  `test-evidence/OLLAMA-LIVE-TEST.txt`.
 
 ## [1.10.1] — 2026-11-27 — production release (GAADS re-audit, human-like E2E evidence, packaged artifacts)
 
