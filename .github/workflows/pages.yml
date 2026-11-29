@@ -143,6 +143,7 @@ jobs:
           cp test-evidence/store/store-2-inline-underlines.png dist-pages/assets/
           cp test-evidence/store/store-3-options-page.png dist-pages/assets/
           cp test-evidence/store/store-4-context-menu.png dist-pages/assets/
+          cp test-evidence/docs-v1.11/01-docs-workspace-review.png dist-pages/assets/docs-workspace.png
           cp test-evidence/store/promo-marquee-1400x560.png dist-pages/assets/
           cp test-evidence/store/promo-tile-440x280.png dist-pages/assets/
           cp extension/public/icons/icon-128.png dist-pages/assets/

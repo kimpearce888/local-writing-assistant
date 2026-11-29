@@ -228,6 +228,23 @@ automated gate re-run green afterwards (253/253 unit, Go, E2E 13/13,
 removal 21/21, audits). Raw results JSONs + 62 screenshots committed
 under `test-evidence/human-pass/`.
 
+### Session 2026-11-29 (later) — v1.11.0 surface sync + full local gate re-run
+
+Post-recycle recovery (repo re-cloned, Go restored from the kept tarball,
+Playwright Chromium re-installed). Re-ran every gate locally on the v1.11.0
+tree with measured numbers: 292/292 unit, Go native 11 PASS, integration
+12 pass + 4 honest Ollama skips, audits (96 network / 294 files security),
+removal probe 28/28 across 4 modules, Playwright E2E **22/22** under
+Xvfb (9 Docs), production build content.js 72.1 kB + docs.js 44.9 kB.
+Closed the sync gap the release had left behind: the landing page
+(`site/index.html`) still advertised v1.10.1 — bumped to v1.11.0 with the
+official release checksums/sizes, a new LWD Docs screenshot
+(`assets/docs-workspace.png`, copied by pages.yml from
+`test-evidence/docs-v1.11/01-docs-workspace-review.png`), truthful
+trust-strip stats and gate table; README badge/table updated (13→22 E2E,
+253→292 unit, 1.10.1→1.11.0); `docs/RELEASE-1.11.0.md` written as the
+release record and linked from the page.
+
 ## 6. Ground rules used in this session (keep them)
 
 1. Find issues by *using* the product like a human, not just reading code.

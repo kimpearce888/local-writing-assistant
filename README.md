@@ -1,9 +1,9 @@
 # Local Writing Assistant
 
 [![CI](https://github.com/kimpearce888/local-writing-assistant/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kimpearce888/local-writing-assistant/actions/workflows/ci.yml)
-[![E2E](https://img.shields.io/badge/E2E-13%2F13%20passing-brightgreen.svg)](#testing)
+[![E2E](https://img.shields.io/badge/E2E-22%2F22%20passing-brightgreen.svg)](#testing)
 [![Release](https://github.com/kimpearce888/local-writing-assistant/actions/workflows/release.yml/badge.svg)](https://github.com/kimpearce888/local-writing-assistant/releases)
-[![Version](https://img.shields.io/badge/version-1.10.1-blue.svg)](https://github.com/kimpearce888/local-writing-assistant/releases/tag/v1.10.1)
+[![Version](https://img.shields.io/badge/version-1.11.0-blue.svg)](https://github.com/kimpearce888/local-writing-assistant/releases/tag/v1.11.0)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![No cloud](https://img.shields.io/badge/runtime-no%20cloud%20AI-1f6feb.svg)](PRIVACY.md)
 
@@ -203,10 +203,10 @@ npm test                  # all suites
 
 | Suite | What it covers | Count |
 |---|---|---|
-| Vitest | AI response validation + issue-offset reconciliation, offline rule engine, text utils, stale-result protection, sensitive-field detection, prompts + prompt-injection sanitizer, settings validation, UTF-8 truncation, tone/score/goals, snippets, concurrency limiter, natural-cadence humanizer (unit + mocked pipeline + options round-trip) | 253 |
+| Vitest | AI response validation + issue-offset reconciliation, offline rule engine, text utils, stale-result protection, sensitive-field detection, prompts + prompt-injection sanitizer, settings validation, UTF-8 truncation, tone/score/goals, snippets, concurrency limiter, natural-cadence humanizer (unit + mocked pipeline + options round-trip), LWD Docs (store, portable HTML/MD/DOCX export, AI-likeness signal) | 292 |
 | Go unit | Native-messaging protocol, security allowlists (incl. adversarial URL encodings), payload clamps, LM Studio + Ollama-compat client | 11 |
 | Go integration | Wire-protocol round-trip against built host binary, mock-AI mode; the 4 live-Ollama cases skip honestly when no local Ollama is installed | 16 (12 pass + 4 skip) |
-| Playwright E2E | Real Chrome + mock AI: popup, textarea, contenteditable, replace, password skip, prompt-injection safety, ignore, scroll, side-panel, pause-site | 13 |
+| Playwright E2E | Real Chrome + mock AI: popup, textarea, contenteditable, replace, password skip, prompt-injection safety, ignore, scroll, side-panel, pause-site + 9 LWD Docs scenarios (editor, Review cards, AI assist, humanize, version history, export, multi-document sidebar, responsive panel) | 22 |
 
 All run on every push/PR via GitHub Actions. The E2E suite uses `LOCAL_MOCK_AI=true` so it runs without a real LM Studio — fully reproducible in CI.
 
