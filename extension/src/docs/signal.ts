@@ -8,7 +8,7 @@
  *     near-uniform)
  *   - uniform connectives: sentence-initial Moreover/Furthermore/… rate
  *   - tell phrases: LLM-favorite n-grams (compact lexicon, conceptually
- *     synced with shared/humanize.ts)
+ *     synced with the natural-cadence humanizer's rules)
  *   - hedging boilerplate: "it is important to note that…" clusters
  *
  * Every reading ships with its raw numbers so the meter can be

@@ -6,7 +6,7 @@
  * NO network — everything is dependency-free so it runs identically in
  * the extension pages and in the node test suite.
  *
- * Design constraints (mirrors shared/local-check.ts):
+ * Design constraints (mirrors the offline fast-check rule engine):
  *  - FAIL CLOSED on security: the sanitizer's allowlist drops every tag,
  *    attribute, and content blob it does not explicitly recognize.
  *    Script/style/iframe-class containers lose their CONTENT as well.

@@ -134,6 +134,27 @@ const MODULES = [
           },
         ],
       },
+      {
+        file: "extension/src/docs/index.ts",
+        edits: [
+          {
+            from: 'import { localCheck } from "../shared/local-check";\n',
+            to: "",
+          },
+          {
+            from: [
+              "  localIssues = settings.enableLocalChecks",
+              "    ? localCheck(text, {",
+              "        spelling: settings.checkSpelling,",
+              "        grammar: settings.checkGrammar,",
+              "        punctuation: settings.checkPunctuation,",
+              "      }).filter((i) => i.confidence >= settings.minConfidence)",
+              "    : [];",
+            ].join("\n"),
+            to: "  localIssues = []; // removal probe: local-check module removed",
+          },
+        ],
+      },
     ],
   },
   {
@@ -533,6 +554,48 @@ const MODULES = [
               '    enableHumanize: readBool("enableHumanize"),',
               '    humanizeStrength: readStr("humanizeStrength") as ExtensionSettings["humanizeStrength"],',
             ].join("\n"),
+            to: "",
+          },
+        ],
+      },
+      {
+        file: "extension/src/docs/index.ts",
+        edits: [
+          {
+            from: 'import { humanizeText, seedForText } from "../shared/humanize";\n',
+            to: "",
+          },
+          {
+            from: [
+              "  const result = humanizeText(scope.text, {",
+              "    strength: settings.humanizeStrength,",
+              "    seed: seedForText(scope.text),",
+              '    formal: settings.formality === "formal",',
+              "  });",
+            ].join("\n"),
+            to: [
+              "  // removal probe: humanize module removed — text passes through",
+              "  // unmodified (same contract as rewrite.ts's maybeHumanize excision).",
+              "  const result = { text: scope.text, changes: [] };",
+            ].join("\n"),
+          },
+          {
+            from: "      explanation: `Natural-cadence pass (${settings.humanizeStrength}) — offline and deterministic. Review before applying.`,",
+            to: '      explanation: "Natural-cadence pass — offline and deterministic. Review before applying.",',
+          },
+          {
+            from: [
+              '  ($("humanizeStrength") as HTMLSelectElement | null)?.addEventListener("change", async (e) => {',
+              "    const v = (e.target as HTMLSelectElement).value;",
+              '    settings = await saveSettings({ humanizeStrength: v as ExtensionSettings["humanizeStrength"] });',
+              '    toast("Humanizer strength saved");',
+              "  });",
+              "",
+            ].join("\n"),
+            to: "",
+          },
+          {
+            from: '  ($("humanizeStrength") as HTMLSelectElement).value = settings.humanizeStrength;\n',
             to: "",
           },
         ],
