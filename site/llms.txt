@@ -4,10 +4,10 @@
 
 - Homepage: https://kimpearce888.github.io/local-writing-assistant/
 - Repository: https://github.com/kimpearce888/local-writing-assistant
-- Latest release (v1.11.1, 2026-11-29): https://github.com/kimpearce888/local-writing-assistant/releases/latest
+- Latest release (v1.11.2, 2026-11-29): https://github.com/kimpearce888/local-writing-assistant/releases/latest
 - Downloads: `Local-Writing-Assistant-Windows.zip` (one-click `Install.bat`) and `Local-Writing-Assistant-Linux.zip` (`./install.sh`, no sudo), each with a published `SHA256SUMS.txt`
 - License: MIT
-- Current version: 1.11.1
+- Current version: 1.11.2
 
 ## Key facts (verified, machine-readable)
 

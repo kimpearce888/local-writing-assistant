@@ -1,4 +1,4 @@
-# HANDOVER — Local Writing Assistant (full state as of 2026-11-29, v1.11.1)
+# HANDOVER — Local Writing Assistant (full state as of 2026-11-29, v1.11.2)
 
 > Read this first. It captures everything discovered, fixed, verified, and left open
 > in the audit/fix session for `https://github.com/kimpearce888/local-writing-assistant`.
@@ -9,7 +9,7 @@ The repo is a **Chrome MV3 extension + Go native-messaging host** that sends sel
 text to a local LM Studio (or Ollama) endpoint for rewrite/continue/explain/summarize.
 The original code was mostly *offered but never built or broken*: every feature had at
 least one real bug. All of them were found by end-to-end human-style testing, fixed,
-unit-tested, and verified in a real browser. Current state (v1.11.1):
+unit-tested, and verified in a real browser. Current state (v1.11.2):
 
 - feature-complete writing surface (inline checks, side panel with
   Check/Insights/Rewrite/Write/Evaluate tabs, snippets with export/import,
@@ -288,6 +288,24 @@ native 11 + integration 12 pass/4 honest skips, removal probe 28/28,
 network + security audits PASS, typecheck + test typecheck clean,
 production build content.js 72.07 kB. README/site/gallery counts synced.
 
+
+### Session 2026-11-29 (latest) — release v1.11.2: coverage supplement published
+
+The coverage-supplement batch sat in the CHANGELOG as "Unreleased"; two of
+its fixes are packaged-artifact truth fixes (manifest `open-assistant`
+command description; store listing's non-existent "Explain" op), so they
+were cut as **v1.11.2** — a zero-behavior-change patch release. Full gate
+re-run on the release tree, all green: typecheck + test typecheck, **330/330
+Vitest** (27 files), Go native 11 + integration 12 pass/4 honest skips,
+removal probe 28/28, network audit (105 files) + security audit (311 files)
+PASS, cross-compile (PE32+ 6,154,240 B + ELF 6,013,112 B), production build
+`content.js` 72.07 kB, **25/25 Playwright E2E** under Xvfb
+(`LOCAL_MOCK_AI=true`). Artifacts packaged and spot-checked (manifest
+1.11.2 inside both platform ZIPs + CWS ZIP; installers + host binaries
+present), SHA256SUMS.txt published, GitHub release v1.11.2 attached.
+One-stop record: `docs/RELEASE-1.11.2.md`. Surfaces synced: CHANGELOG,
+README, site (JSON-LD softwareVersion, eyebrow, footer, download size
+labels 2.5 → 2.6 MB), llms.txt, gallery mirror.
 ## 6. Ground rules used in this session (keep them)
 
 1. Find issues by *using* the product like a human, not just reading code.

@@ -4,11 +4,14 @@ All notable changes to Local Writing Assistant are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased — full-feature coverage supplement (post-v1.11.1)
+## v1.11.2 — full-feature coverage supplement: test depth + doc truth (2026-11-29)
 
 Every advertised feature (README + site + store listing) mapped to its
 automated coverage; closable gaps closed, doc claims made truthful. One-stop
-record: `test-evidence/COVERAGE-MATRIX.md`. Zero behavior change.
+records: `test-evidence/COVERAGE-MATRIX.md` and `docs/RELEASE-1.11.2.md`.
+Zero behavior change — this is a patch release so the corrected packaging
+docs (manifest command description, store listing) actually reach users
+through the release downloads.
 
 **Added**
 

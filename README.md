@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/kimpearce888/local-writing-assistant/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kimpearce888/local-writing-assistant/actions/workflows/ci.yml)
 [![Release](https://github.com/kimpearce888/local-writing-assistant/actions/workflows/release.yml/badge.svg)](https://github.com/kimpearce888/local-writing-assistant/releases)
-[![Version](https://img.shields.io/badge/version-1.11.1-047857.svg)](https://github.com/kimpearce888/local-writing-assistant/releases/latest)
+[![Version](https://img.shields.io/badge/version-1.11.2-047857.svg)](https://github.com/kimpearce888/local-writing-assistant/releases/latest)
 [![Unit tests](https://img.shields.io/badge/unit%20tests-330%2F330-brightgreen.svg)](#quality-gates)
 [![E2E](https://img.shields.io/badge/E2E-25%2F25%20passing-brightgreen.svg)](#quality-gates)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
@@ -162,6 +162,9 @@ All gates run on every push/PR via GitHub Actions. The E2E suite uses `LOCAL_MOC
 
 ## What's new
 
+### v1.11.2 — full-feature coverage supplement (2026-11-29)
+Every advertised feature mapped to its automated coverage and the closable gaps closed: **+38 unit tests** (the whole `shared/storage.ts` CRUD contract — settings, dictionary, snippets, site exclusions, pause keys, diagnostics caps — plus a regression pinning the options-page Reset race) and **+3 real-Chrome E2E regressions** (ghost highlights on emptied editors, master-disable marker cleanup, floating-widget pause/resume). Two doc-truth fixes ship in the artifacts: the store listing no longer advertises a non-existent "Explain" context-menu op, and the manifest `open-assistant` command description now says "side panel". **Zero behavior change.** One-stop records: [test-evidence/COVERAGE-MATRIX.md](test-evidence/COVERAGE-MATRIX.md) · [docs/RELEASE-1.11.2.md](docs/RELEASE-1.11.2.md).
+
 ### v1.11.1 — GAADS structural refactor (2026-11-29)
 Internal architecture refactor per the **Global AI Agent Development Standard** (`recursive-feature-independence`). Every module now owns its code: nine single-consumer files moved out of `shared/` into their owning modules (`src/docs/`, `src/content/`, `src/background/`), three modules promoted to real directories (`src/local-check/`, `src/humanize/`, `src/snippets/`), and two foundation→module dependency edges inverted (snippet schema extracted to the foundation; humanize prompt block injected by the caller). **Zero behavior change** — new baseline docs: [ARCHITECTURE.md](ARCHITECTURE.md), [MODULE_MAP.md](MODULE_MAP.md), [DEPENDENCY_RULES.md](DEPENDENCY_RULES.md).
 
@@ -212,7 +215,7 @@ Documents, version snapshots, and settings live in your browser's local storage 
 | [DEVELOPMENT.md](DEVELOPMENT.md) | Build, test, and packaging workflow |
 | [CHANGELOG.md](CHANGELOG.md) | Full release history |
 | [docs/STORE-LISTING.md](docs/STORE-LISTING.md) | Chrome Web Store listing copy + permission justifications |
-| [docs/RELEASE-1.11.1.md](docs/RELEASE-1.11.1.md) | One-stop verification record for the current release |
+| [docs/RELEASE-1.11.2.md](docs/RELEASE-1.11.2.md) | One-stop verification record for the current release |
 
 ## Development
 
@@ -231,4 +234,4 @@ Released under the [MIT License](LICENSE).
 
 ---
 
-**Local Writing Assistant** · v1.11.1 · 2026-11-29 · [Latest release](https://github.com/kimpearce888/local-writing-assistant/releases/latest) · [Project homepage](https://kimpearce888.github.io/local-writing-assistant/)
+**Local Writing Assistant** · v1.11.2 · 2026-11-29 · [Latest release](https://github.com/kimpearce888/local-writing-assistant/releases/latest) · [Project homepage](https://kimpearce888.github.io/local-writing-assistant/)
