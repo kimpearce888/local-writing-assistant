@@ -46,8 +46,10 @@ this file and report the limitation.
 - Run application: load `extension/dist` unpacked in Chrome; register the
   native host (see HANDOVER.md §1)
 - Package/release: `npm run package` (tag builds run in CI)
-- Architecture checks: `npm run test:removal` (GAADS §6 removal probe),
-  `npm run audit:network`, `npm run audit:security`
+- Architecture checks: `npm run test:removal` (GAADS §6 removal probe,
+  CI-enforced), `npm run audit:deps` (dependency rules R1–R6, CI-enforced),
+  `npm run audit:network`, `npm run audit:security`; conformance record:
+  `docs/GAADS-CONFORMANCE-AUDIT.md`
 - E2E: `npm run test:e2e` (needs a display — `xvfb-run` in headless
   environments; CHROME_PATH may be required)
 

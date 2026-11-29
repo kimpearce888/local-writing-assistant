@@ -3,7 +3,7 @@
   "version": "1.11.2",
   "private": true,
   "type": "module",
-  "description": "Fully local AI writing assistant — Chrome extension + native host + Windows + Linux installer.",
+  "description": "Fully local AI writing assistant \u2014 Chrome extension + native host + Windows + Linux installer.",
   "scripts": {
     "build:extension": "cd extension && npm run build",
     "build:native": "cd native-host && GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -ldflags='-s -w' -o build/LocalWritingAssistantHost.exe ./cmd/localwritingassistanthost",
@@ -24,6 +24,7 @@
     "package:linux": "node scripts/package.cjs --linux",
     "audit:network": "node scripts/network-audit.cjs",
     "audit:security": "node scripts/security-audit.cjs",
+    "audit:deps": "node scripts/dependency-audit.cjs",
     "icons": "node scripts/generate-icons.cjs"
   },
   "devDependencies": {

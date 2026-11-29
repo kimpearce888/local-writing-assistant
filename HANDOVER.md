@@ -316,6 +316,31 @@ would have failed `sha256sum -c` for users against the canonical CI
 by replacing the asset with sums of the served bytes. Rule: on tag
 releases, compute SHA256SUMS.txt from the WORKFLOW-built artifacts (wait
 for the run), never from local builds.
+### Session 2026-11-29 (latest) — GAADS conformance audit + continuous enforcement
+
+Audited the tree against the ACTUAL uploaded standard (GLOBAL_AGENT_POLICY.md
+§1–§11 + recursive-feature-independence + architecture-enforcement) for the
+first time — previous GAADS work applied the rules; nothing had verified
+them requirement-by-requirement. Three real enforcement gaps found and
+closed (zero product behavior change):
+
+1. Dependency rules were documentation-only → `scripts/dependency-audit.cjs`
+   (`npm run audit:deps`): R1 foundation→module forbidden, R2 contract-only
+   module access, R3 surface isolation, R4 genuinely-shared foundation,
+   R5 every module import site declared in the removal probe's consumer
+   tables (an undeclared import site IS an independence regression), R6
+   acyclic module DAG. Wired into the CI Extension job.
+2. The removal probe ran only on demand → new CI `architecture` job runs it
+   on every push/PR (added to `all-green` needs).
+3. Probe consumer tables could drift silently → R5 keeps them honest.
+
+Every rule mutation-proven to catch its drift class in disposable
+worktrees (6/6); clean run: 36 files scanned, module DAG
+docs→local-check + docs→humanize, probe tables docs=3/humanize=6/
+local-check=3/snippets=2. One-stop record:
+`docs/GAADS-CONFORMANCE-AUDIT.md` (verdicts per requirement + evidence +
+honest limits §4). Gates re-run green: 330/330 Vitest, 28/28 probe,
+audit:deps 6/6, typecheck ×2, network + security audits.
 ## 6. Ground rules used in this session (keep them)
 
 1. Find issues by *using* the product like a human, not just reading code.

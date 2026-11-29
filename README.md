@@ -157,8 +157,9 @@ Full details: [ARCHITECTURE.md](ARCHITECTURE.md) · [PRIVACY.md](PRIVACY.md) · 
 | Go integration | Wire-protocol round-trip against the built host binary, mock-AI mode; the 4 live-Ollama cases skip honestly when no local Ollama exists | 12 pass + 4 skip |
 | Playwright E2E | Real Chrome + mock AI: popup, textarea, contenteditable, replace, password skip, prompt-injection safety, ignore, scroll, side panel, pause site + 9 LWD Docs scenarios (editor, Review cards, AI assist, humanize, version history, export, multi-doc sidebar, responsive panel) + 3 human-pass regressions (ghost highlights, master disable, widget-menu pause/resume) | **25/25** |
 | GAADS removal probe | Each module (local-check, snippets, humanize, docs) deleted in a disposable worktree; typecheck + production build + remaining unit suite + stale-reference scan must all pass | **28/28** |
+| GAADS dependency audit | 6 executable rules from DEPENDENCY_RULES.md: foundation→module forbidden, contract-only module access, surface isolation, genuinely-shared foundation, probe-declared import sites, acyclic module DAG — every rule mutation-proven to catch its drift class | **6/6 PASS** |
 
-All gates run on every push/PR via GitHub Actions. The E2E suite uses `LOCAL_MOCK_AI=true`, so it is fully reproducible in CI without a real model server. The v1.11.1 refactor was verified **behavior-preserving**: byte-identical prompt output, every gate re-run on the refactored tree (see [docs/RELEASE-1.11.1.md](docs/RELEASE-1.11.1.md)).
+All gates run on every push/PR via GitHub Actions — including the removal probe (dedicated `architecture` job) and the dependency audit (Extension job), so the GAADS boundary is enforced continuously, not on demand. The E2E suite uses `LOCAL_MOCK_AI=true`, so it is fully reproducible in CI without a real model server. The v1.11.1 refactor was verified **behavior-preserving**: byte-identical prompt output, every gate re-run on the refactored tree (see [docs/RELEASE-1.11.1.md](docs/RELEASE-1.11.1.md)).
 
 ## What's new
 

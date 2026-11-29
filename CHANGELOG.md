@@ -4,6 +4,34 @@ All notable changes to Local Writing Assistant are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased — GAADS enforcement: continuous architecture checks
+
+The GAADS conformance audit (`docs/GAADS-CONFORMANCE-AUDIT.md`) verified the
+tree against the actual standard document requirement-by-requirement and
+closed three enforcement gaps — zero product behavior change:
+
+**Added**
+
+- `scripts/dependency-audit.cjs` (`npm run audit:deps`) — DEPENDENCY_RULES.md
+  as executable checks: R1 foundation→module forbidden, R2 contract-only
+  module access, R3 surface isolation, R4 genuinely-shared foundation,
+  R5 every module import site declared in the removal probe's consumer
+  tables, R6 acyclic module DAG. Runs in CI (Extension job).
+- CI `architecture` job — the removal probe (28/28) now runs on every
+  push/PR instead of on demand; added to the `all-green` aggregate.
+- `docs/GAADS-CONFORMANCE-AUDIT.md` — requirement-by-requirement conformance
+  record (policy §1–§11 + skills) with evidence, a 6-mutation proof matrix
+  (every audit rule shown to catch its drift class in disposable worktrees),
+  and honest limits.
+
+**Changed**
+
+- README/site/llms.txt gate tables list the dependency audit; AGENTS.md and
+  DEPENDENCY_RULES.md §7 document the enforcement wiring.
+
+**Gates re-run green on this tree:** 330/330 Vitest · 28/28 removal probe ·
+dependency audit 6/6 PASS · typecheck ×2 · network + security audits PASS.
+
 ## v1.11.2 — full-feature coverage supplement: test depth + doc truth (2026-11-29)
 
 Every advertised feature (README + site + store listing) mapped to its

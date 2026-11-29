@@ -55,6 +55,9 @@ jobs:
       - name: Static security audit (spec section 93)
         run: node scripts/security-audit.cjs
 
+      - name: GAADS dependency audit (DEPENDENCY_RULES.md as executable checks)
+        run: node scripts/dependency-audit.cjs
+
       - name: Build extension
         working-directory: extension
         run: npm run build
@@ -253,10 +256,39 @@ jobs:
           path: test-results/
           retention-days: 7
 
+  architecture:
+    name: GAADS architecture enforcement (removal probe)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            extension/package-lock.json
+
+      - name: Install root deps (vitest, jsdom)
+        run: npm ci --no-audit --no-fund
+
+      - name: Install extension deps
+        working-directory: extension
+        run: npm ci --no-audit --no-fund
+
+      # GAADS §6 + architecture-enforcement §8: a check that exists but is
+      # not run routinely does not protect the boundary. The removal probe
+      # (4 modules × typecheck + production build + remaining unit suite in
+      # disposable worktrees) now runs on every push/PR, not only on demand.
+      - name: Removability probe (4 modules, 28 checks)
+        run: npm run test:removal
+
   # ---- Aggregate: only green if every job above is green ----
   all-green:
     name: All checks passed
     runs-on: ubuntu-latest
-    needs: [extension, native-tests, native-integration, cross-compile, e2e]
+    needs: [extension, native-tests, native-integration, cross-compile, e2e, architecture]
     steps:
       - run: echo "All required jobs passed."

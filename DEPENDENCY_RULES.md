@@ -74,3 +74,22 @@ None. (Before v1.11.1 there were two documented foundation→module edges —
 `storage.ts → snippets` and `prompts.ts → humanize` — both eliminated by
 the schema extraction and the prompt-block inversion. No replacements
 have been introduced.)
+
+## 7. Enforcement (executable)
+
+Every rule above is enforced by `scripts/dependency-audit.cjs`
+(`npm run audit:deps`) and runs in CI (Extension job) on every push/PR:
+
+| Audit rule | Enforces |
+|---|---|
+| R1 | §4 row 1 — foundation → module forbidden |
+| R2 | §2/§4 — cross-module access through the public contract only |
+| R3 | §1 — surface → surface forbidden |
+| R4 | §3 — every `shared/` file genuinely shared (≥ 2 consumer directories) |
+| R5 | removal-probe consumer tables — every module import site must be declared, so the probe can never need an undeclared edit (an undeclared import site IS an independence regression) |
+| R6 | §5 — the module dependency graph is acyclic |
+
+Failures name the source file, the forbidden target, the violated rule, and
+the remedy. The removal probe additionally runs in CI as its own
+`architecture` job on every push/PR. Requirement-by-requirement conformance
+record: `docs/GAADS-CONFORMANCE-AUDIT.md`.
