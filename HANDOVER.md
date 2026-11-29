@@ -117,7 +117,16 @@ Live browser check (what was done in this session):
 ## 4. Current git state
 
 - Branch `main`, working tree **clean** (0 modified files).
-- Latest commits: the v1.10.1 production-release commit, on top of
+- **v1.11.0 shipped**: `10cb957` (LWD Docs feature — full workspace, 39
+  unit tests, 9 E2E scenarios, 4-module removal probe) and `02d2e35`
+  (docs surface declared consumer of local-check/humanize in the probe;
+  comment path mentions dropped). Tag `v1.11.0` pushed — Release + CI
+  workflows run on the tag; Pages redeploys on the main push. Docs unit
+  count 292; Playwright E2E 22 (9 Docs). Docs workspace storage is the
+  disclosed spec-§20 exception (user-created documents in
+  chrome.storage.local only, export/delete controls in-app) —
+  `docs/DOCS-PLAN.md` §3.2 carries the rationale.
+- Prior state: the v1.10.1 production-release commit, on top of
   `b509235` (executable removability probe, 7/7), `161fe4e` (24/24
   human-like E2E evidence run), `722869c` (v1.10.1 real-model fixes
   found BY that run), `50e3342` (v1.10.0 offline fast-check).
