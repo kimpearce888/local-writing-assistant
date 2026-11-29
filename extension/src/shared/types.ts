@@ -195,6 +195,18 @@ export const DEFAULT_GOALS: WritingGoals = {
   domain: "general",
 };
 
+/**
+ * Natural-cadence humanizer strength (owned by the settings vocabulary;
+ * consumed by shared/humanize.ts — see docs/HUMANIZE-PLAN.md).
+ */
+export type HumanizeStrength = "light" | "balanced" | "strong";
+
+export const HUMANIZE_STRENGTHS: ReadonlySet<string> = new Set([
+  "light",
+  "balanced",
+  "strong",
+]);
+
 /** Persisted settings stored in chrome.storage.local. */
 export interface ExtensionSettings {
   enabled: boolean;
@@ -218,6 +230,10 @@ export interface ExtensionSettings {
   autoToneDetect: boolean;
   // Offline fast-check — deterministic local rules (v1.10.0)
   enableLocalChecks: boolean;
+  // Natural-cadence humanizer — offline post-processing of every
+  // rewrite/tone result (v1.10.2). See docs/HUMANIZE-PLAN.md.
+  enableHumanize: boolean;
+  humanizeStrength: HumanizeStrength;
   // Snippets (text expansion, Grammarly parity)
   enableSnippets: boolean;
   /** 0-3 chars typed right before a snippet shortcut, default ";". */
@@ -254,6 +270,8 @@ export const DEFAULT_SETTINGS: ExtensionSettings = {
   doubleClickSynonyms: true,
   autoToneDetect: true,
   enableLocalChecks: true,
+  enableHumanize: true,
+  humanizeStrength: "balanced",
   enableSnippets: true,
   snippetTriggerPrefix: ";",
   debounceMs: 700,

@@ -6,15 +6,43 @@
  * responsible for the explicit Replace step.
  */
 
-import { NativeResponse, RewriteOperation, ToneMode } from "../shared/types";
+import {
+  ANALYSIS_OPERATIONS,
+  NativeResponse,
+  RewriteOperation,
+  ToneMode,
+} from "../shared/types";
 import { sendNative } from "../shared/native-bridge";
 import { buildRewritePrompt, buildTonePrompt } from "../shared/prompts";
 import { parseRewriteResponse } from "../shared/ai-validation";
 import { getSettings } from "../shared/storage";
+import { humanizeText, seedForText } from "../shared/humanize";
 
 export interface RewriteOutcome {
   rewritten: string;
   explanation: string;
+}
+
+/**
+ * Natural-cadence pass over every Apply-able rewrite result. Analysis
+ * operations (never applied to the document) bypass it, as does a
+ * disabled setting. The seed is derived from the rewritten text so the
+ * transformation is deterministic per result (docs/HUMANIZE-PLAN.md).
+ */
+function maybeHumanize(
+  outcome: RewriteOutcome,
+  settings: Awaited<ReturnType<typeof getSettings>>,
+  isAnalysis: boolean,
+): RewriteOutcome {
+  if (!settings.enableHumanize || isAnalysis || !outcome.rewritten) {
+    return outcome;
+  }
+  const res = humanizeText(outcome.rewritten, {
+    strength: settings.humanizeStrength,
+    seed: seedForText(outcome.rewritten),
+    formal: settings.formality === "formal",
+  });
+  return { ...outcome, rewritten: res.text };
 }
 
 export async function runRewrite(
@@ -31,8 +59,11 @@ export async function runRewrite(
   }
   const prompt =
     operation === "custom"
-      ? buildRewritePrompt({ operation, customInstruction })
-      : buildRewritePrompt({ operation });
+      ? buildRewritePrompt({ operation, customInstruction, humanize: settings.enableHumanize })
+      : buildRewritePrompt({
+          operation,
+          humanize: settings.enableHumanize && !ANALYSIS_OPERATIONS.has(operation),
+        });
 
   const resp: NativeResponse = await sendNative(
     "rewrite",
@@ -56,7 +87,7 @@ export async function runRewrite(
   if (!data || typeof data.raw !== "string") {
     throw { code: "INVALID_AI_RESPONSE", message: "missing raw output" };
   }
-  return parseRewriteResponse(data.raw);
+  return maybeHumanize(parseRewriteResponse(data.raw), settings, ANALYSIS_OPERATIONS.has(operation));
 }
 
 export async function runToneTransform(
@@ -67,7 +98,7 @@ export async function runToneTransform(
   if (text.length > settings.maxTextSize) {
     throw { code: "REQUEST_TOO_LARGE", message: "selection too large" };
   }
-  const prompt = buildTonePrompt({ tone });
+  const prompt = buildTonePrompt({ tone, humanize: settings.enableHumanize });
   const resp: NativeResponse = await sendNative(
     "rewrite",
     {
@@ -90,5 +121,5 @@ export async function runToneTransform(
   if (!data || typeof data.raw !== "string") {
     throw { code: "INVALID_AI_RESPONSE", message: "missing raw output" };
   }
-  return parseRewriteResponse(data.raw);
+  return maybeHumanize(parseRewriteResponse(data.raw), settings, false);
 }

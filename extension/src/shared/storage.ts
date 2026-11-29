@@ -10,6 +10,7 @@
 import {
   DEFAULT_SETTINGS,
   ExtensionSettings,
+  HUMANIZE_STRENGTHS,
   NATIVE_HOST_NAME,
   ToneMode,
 } from "./types";
@@ -106,8 +107,14 @@ export function validateSettings(
       case "doubleClickSynonyms":
       case "autoToneDetect":
       case "enableLocalChecks":
+      case "enableHumanize":
       case "enableSnippets":
         (out[key] as boolean) = coerceBool(v, DEFAULT_SETTINGS[key]);
+        break;
+      case "humanizeStrength":
+        if (typeof v === "string" && HUMANIZE_STRENGTHS.has(v)) {
+          out.humanizeStrength = v as ExtensionSettings["humanizeStrength"];
+        }
         break;
       case "tone":
         if (typeof v === "string" && TONE_VALUES.has(v)) {

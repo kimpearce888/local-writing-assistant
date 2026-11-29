@@ -25,6 +25,7 @@
       <label class="row"><input type="checkbox" id="checkClarity" /> Check clarity</label>
       <label class="row"><input type="checkbox" id="checkWordChoice" /> Check word choice</label>
       <label class="row"><input type="checkbox" id="enableLocalChecks" /> Offline fast-check (instant local rules, works without LM Studio)</label>
+      <label class="row"><input type="checkbox" id="enableHumanize" /> Natural-cadence rewrites (varied rhythm, plain wording, no boilerplate)</label>
       <label class="row"><input type="checkbox" id="showFloatingWidget" /> Show floating assistant widget</label>
       <label class="row"><input type="checkbox" id="hoverSuggestions" /> Open suggestion card on hover</label>
       <label class="row"><input type="checkbox" id="doubleClickSynonyms" /> Double-click a word for synonyms</label>
@@ -33,6 +34,13 @@
     </section>
     <section class="card">
       <h2>Writing goals</h2>
+      <label>Natural-cadence strength
+        <select id="humanizeStrength">
+          <option value="light">Light — gentle touch, fewest edits</option>
+          <option value="balanced">Balanced</option>
+          <option value="strong">Strong — most natural rhythm</option>
+        </select>
+      </label>
       <label>Dialect
         <select id="dialect">
           <option value="us">US English</option>

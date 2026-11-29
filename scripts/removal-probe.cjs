@@ -289,6 +289,251 @@ const MODULES = [
       },
     ],
   },
+  {
+    key: "humanize",
+    description: "natural-cadence humanizer (added v1.10.2) — consumed by shared/rewrite.ts (both rewrite paths) + shared/prompts.ts (prompt block) + settings module (toggle/strength)",
+    module: "extension/src/shared/humanize.ts",
+    test: "tests/humanize.test.ts",
+    stalePattern: "humanizeText|buildHumanizePromptBlock|seedForText|shared/humanize|enableHumanize|humanizeStrength|HumanizeStrength",
+    note:
+      "the enableHumanize/humanizeStrength settings are owned by the " +
+      "settings module and are intentionally inert after this probe (the " +
+      "Options page stops setting them because its wiring is excised with " +
+      "the feature); rewrites simply pass through unmodified. The docs " +
+      "(docs/HUMANIZE-PLAN.md) intentionally survive the removal.",
+    consumers: [
+      {
+        file: "extension/src/shared/rewrite.ts",
+        edits: [
+          {
+            from: [
+              "import {",
+              "  ANALYSIS_OPERATIONS,",
+              "  NativeResponse,",
+              "  RewriteOperation,",
+              "  ToneMode,",
+              '} from "../shared/types";',
+            ].join("\n"),
+            to: 'import { NativeResponse, RewriteOperation, ToneMode } from "../shared/types";',
+          },
+          {
+            from: 'import { humanizeText, seedForText } from "../shared/humanize";\n',
+            to: "",
+          },
+          {
+            from: [
+              "/**",
+              " * Natural-cadence pass over every Apply-able rewrite result. Analysis",
+              " * operations (never applied to the document) bypass it, as does a",
+              " * disabled setting. The seed is derived from the rewritten text so the",
+              " * transformation is deterministic per result (docs/HUMANIZE-PLAN.md).",
+              " */",
+              "function maybeHumanize(",
+              "  outcome: RewriteOutcome,",
+              "  settings: Awaited<ReturnType<typeof getSettings>>,",
+              "  isAnalysis: boolean,",
+              "): RewriteOutcome {",
+              "  if (!settings.enableHumanize || isAnalysis || !outcome.rewritten) {",
+              "    return outcome;",
+              "  }",
+              "  const res = humanizeText(outcome.rewritten, {",
+              "    strength: settings.humanizeStrength,",
+              "    seed: seedForText(outcome.rewritten),",
+              '    formal: settings.formality === "formal",',
+              "  });",
+              "  return { ...outcome, rewritten: res.text };",
+              "}",
+              "",
+              "",
+            ].join("\n"),
+            to: "",
+          },
+          {
+            from: [
+              "  const prompt =",
+              '    operation === "custom"',
+              "      ? buildRewritePrompt({ operation, customInstruction, humanize: settings.enableHumanize })",
+              "      : buildRewritePrompt({",
+              "          operation,",
+              "          humanize: settings.enableHumanize && !ANALYSIS_OPERATIONS.has(operation),",
+              "        });",
+            ].join("\n"),
+            to: [
+              "  const prompt =",
+              '    operation === "custom"',
+              "      ? buildRewritePrompt({ operation, customInstruction })",
+              "      : buildRewritePrompt({ operation });",
+            ].join("\n"),
+          },
+          {
+            from: "  return maybeHumanize(parseRewriteResponse(data.raw), settings, ANALYSIS_OPERATIONS.has(operation));",
+            to: "  return parseRewriteResponse(data.raw);",
+          },
+          {
+            from: "  const prompt = buildTonePrompt({ tone, humanize: settings.enableHumanize });",
+            to: "  const prompt = buildTonePrompt({ tone });",
+          },
+          {
+            from: "  return maybeHumanize(parseRewriteResponse(data.raw), settings, false);",
+            to: "  return parseRewriteResponse(data.raw);",
+          },
+        ],
+      },
+      {
+        file: "extension/src/shared/prompts.ts",
+        edits: [
+          {
+            from: 'import { buildHumanizePromptBlock } from "./humanize";\n',
+            to: "",
+          },
+          {
+            from: [
+              "  /** Include the natural-cadence block (docs/HUMANIZE-PLAN.md §1.4).",
+              "   *  Only for operations whose output the user can Apply — analysis",
+              "   *  operations never rewrite, so the block is meaningless there. */",
+              "  humanize?: boolean;",
+            ].join("\n"),
+            to: "",
+          },
+          {
+            from: [
+              "  const humanizeBlock =",
+              "    opts.humanize && !ANALYSIS_OPERATIONS.has(opts.operation)",
+              "      ? `\\n\\n${buildHumanizePromptBlock()}`",
+              '      : "";',
+            ].join("\n"),
+            to: "",
+          },
+          {
+            from: "${opDescriptions[opts.operation]}${customBlock}${analysisBlock}${humanizeBlock}",
+            to: "${opDescriptions[opts.operation]}${customBlock}${analysisBlock}",
+          },
+          {
+            from: [
+              "export function buildTonePrompt(opts: {",
+              "  tone: ToneMode;",
+              '  /** Include the natural-cadence block (docs/HUMANIZE-PLAN.md §1.4). */',
+              "  humanize?: boolean;",
+              "}): {",
+            ].join("\n"),
+            to: [
+              "export function buildTonePrompt(opts: { tone: ToneMode }): {",
+            ].join("\n"),
+          },
+          {
+            from: [
+              "${toneDescriptions[opts.tone]}${",
+              "      opts.humanize ? `\\n\\n${buildHumanizePromptBlock()}` : \"\"",
+              "    }",
+            ].join("\n"),
+            to: "${toneDescriptions[opts.tone]}",
+          },
+        ],
+      },
+      {
+        file: "extension/src/shared/types.ts",
+        edits: [
+          {
+            from: [
+              "/**",
+              " * Natural-cadence humanizer strength (owned by the settings vocabulary;",
+              " * consumed by shared/humanize.ts — see docs/HUMANIZE-PLAN.md).",
+              " */",
+              'export type HumanizeStrength = "light" | "balanced" | "strong";',
+              "",
+              "export const HUMANIZE_STRENGTHS: ReadonlySet<string> = new Set([",
+              '  "light",',
+              '  "balanced",',
+              '  "strong",',
+              "]);",
+              "",
+              "",
+            ].join("\n"),
+            to: "",
+          },
+          {
+            from: [
+              "  // Natural-cadence humanizer — offline post-processing of every",
+              "  // rewrite/tone result (v1.10.2). See docs/HUMANIZE-PLAN.md.",
+              "  enableHumanize: boolean;",
+              "  humanizeStrength: HumanizeStrength;",
+            ].join("\n"),
+            to: "",
+          },
+          {
+            from: [
+              "  enableHumanize: true,",
+              '  humanizeStrength: "balanced",',
+            ].join("\n"),
+            to: "",
+          },
+        ],
+      },
+      {
+        file: "extension/src/shared/storage.ts",
+        edits: [
+          {
+            from: "  HUMANIZE_STRENGTHS,\n",
+            to: "",
+          },
+          {
+            from: '      case "enableHumanize":\n',
+            to: "",
+          },
+          {
+            from: [
+              '      case "humanizeStrength":',
+              "        if (typeof v === \"string\" && HUMANIZE_STRENGTHS.has(v)) {",
+              '          out.humanizeStrength = v as ExtensionSettings["humanizeStrength"];',
+              "        }",
+              "        break;",
+          ].join("\n"),
+            to: "",
+          },
+        ],
+      },
+      {
+        file: "extension/options.html",
+        edits: [
+          {
+            from: '      <label class="row"><input type="checkbox" id="enableHumanize" /> Natural-cadence rewrites (varied rhythm, plain wording, no boilerplate)</label>\n',
+            to: "",
+          },
+          {
+            from: [
+              "      <label>Natural-cadence strength",
+              '        <select id="humanizeStrength">',
+              '          <option value="light">Light — gentle touch, fewest edits</option>',
+              '          <option value="balanced">Balanced</option>',
+              '          <option value="strong">Strong — most natural rhythm</option>',
+              "        </select>",
+              "      </label>",
+            ].join("\n"),
+            to: "",
+          },
+        ],
+      },
+      {
+        file: "extension/src/options/index.ts",
+        edits: [
+          {
+            from: [
+              '  setCheck("enableHumanize", s.enableHumanize);',
+              '  setValue("humanizeStrength", s.humanizeStrength);',
+            ].join("\n"),
+            to: "",
+          },
+          {
+            from: [
+              '    enableHumanize: readBool("enableHumanize"),',
+              '    humanizeStrength: readStr("humanizeStrength") as ExtensionSettings["humanizeStrength"],',
+            ].join("\n"),
+            to: "",
+          },
+        ],
+      },
+    ],
+  },
 ];
 
 function run(cmd, cwd) {

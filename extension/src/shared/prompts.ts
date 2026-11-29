@@ -13,6 +13,7 @@
  */
 
 import { ANALYSIS_OPERATIONS, RewriteOperation, ToneMode, WritingGoals } from "./types";
+import { buildHumanizePromptBlock } from "./humanize";
 
 const COMMON_RULES = `
 You are a writing-assistant analyzer running fully locally on the user's machine.
@@ -130,6 +131,10 @@ ${GRAMMAR_RULES}`,
 export function buildRewritePrompt(opts: {
   operation: RewriteOperation;
   customInstruction?: string;
+  /** Include the natural-cadence block (docs/HUMANIZE-PLAN.md §1.4).
+   *  Only for operations whose output the user can Apply — analysis
+   *  operations never rewrite, so the block is meaningless there. */
+  humanize?: boolean;
 }): { system: string } {
   const opDescriptions: Record<RewriteOperation, string> = {
     improve: "Improve the clarity and quality of the writing while preserving meaning.",
@@ -197,10 +202,14 @@ export function buildRewritePrompt(opts: {
     ? `
 Do NOT rewrite, summarize-into-replacement, or alter the user's text. This is an analysis request: put your full analysis in the "rewritten" field as plain text (short lines or bullets are fine), and leave "explanation" empty.`
     : "";
+  const humanizeBlock =
+    opts.humanize && !ANALYSIS_OPERATIONS.has(opts.operation)
+      ? `\n\n${buildHumanizePromptBlock()}`
+      : "";
   return {
     system: `${COMMON_RULES}
 
-${opDescriptions[opts.operation]}${customBlock}${analysisBlock}
+${opDescriptions[opts.operation]}${customBlock}${analysisBlock}${humanizeBlock}
 Return ONLY JSON in this shape:
 {
   "rewritten": "<${ANALYSIS_OPERATIONS.has(opts.operation) ? "your analysis" : "rewritten text"}>",
@@ -221,7 +230,11 @@ export function sanitizeCustomInstruction(instruction: string): string {
   return instruction.replace(/<\s*\/?\s*user_instruction\s*>/gi, "").trim();
 }
 
-export function buildTonePrompt(opts: { tone: ToneMode }): {
+export function buildTonePrompt(opts: {
+  tone: ToneMode;
+  /** Include the natural-cadence block (docs/HUMANIZE-PLAN.md §1.4). */
+  humanize?: boolean;
+}): {
   system: string;
 } {
   const toneDescriptions: Record<ToneMode, string> = {
@@ -260,7 +273,9 @@ export function buildTonePrompt(opts: { tone: ToneMode }): {
   return {
     system: `${COMMON_RULES}
 
-${toneDescriptions[opts.tone]}
+${toneDescriptions[opts.tone]}${
+      opts.humanize ? `\n\n${buildHumanizePromptBlock()}` : ""
+    }
 
 Return ONLY JSON in this shape:
 {

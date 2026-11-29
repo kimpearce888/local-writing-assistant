@@ -43,6 +43,8 @@ async function loadSettingsToUI(): Promise<void> {
   setCheck("checkClarity", s.checkClarity);
   setCheck("checkWordChoice", s.checkWordChoice);
   setCheck("enableLocalChecks", s.enableLocalChecks);
+  setCheck("enableHumanize", s.enableHumanize);
+  setValue("humanizeStrength", s.humanizeStrength);
   setCheck("showFloatingWidget", s.showFloatingWidget);
   setCheck("hoverSuggestions", s.hoverSuggestions);
   setCheck("doubleClickSynonyms", s.doubleClickSynonyms);
@@ -109,6 +111,8 @@ async function gatherSettingsFromUI(): Promise<ExtensionSettings> {
     checkClarity: readBool("checkClarity"),
     checkWordChoice: readBool("checkWordChoice"),
     enableLocalChecks: readBool("enableLocalChecks"),
+    enableHumanize: readBool("enableHumanize"),
+    humanizeStrength: readStr("humanizeStrength") as ExtensionSettings["humanizeStrength"],
     showFloatingWidget: readBool("showFloatingWidget"),
     hoverSuggestions: readBool("hoverSuggestions"),
     doubleClickSynonyms: readBool("doubleClickSynonyms"),
