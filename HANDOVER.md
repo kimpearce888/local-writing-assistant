@@ -198,6 +198,21 @@ Live browser check (what was done in this session):
   Next.js gallery's `public/`. Keep new sources committed to GitHub
   promptly — scratch-resident sources are the ones that get lost.
 
+### Session 2026-11-29 — full human-pass re-verification (post-recycle)
+
+Sandbox recycled again (repo re-cloned at the humanizer tip `9d02168`, Go
+restored from the kept tarball). Ran a second exhaustive human-style pass
+across EVERY surface (see `test-evidence/human-pass/HUMAN-PASS-REPORT.md`):
+57 PASS / 0 FAIL / 5 honest notes, and it caught **5 real bugs** the unit
+and packaged suites had all missed: the widget menu was unreachable for a
+real user (blur-before-click race), Reset settings silently did nothing
+(blur→change write raced past the reset), ghost highlights over emptied
+editors, stale markers surviving the master disable toggle, and a silent
+no-op for empty synonym results. All five fixed and re-verified; every
+automated gate re-run green afterwards (253/253 unit, Go, E2E 13/13,
+removal 21/21, audits). Raw results JSONs + 62 screenshots committed
+under `test-evidence/human-pass/`.
+
 ## 6. Ground rules used in this session (keep them)
 
 1. Find issues by *using* the product like a human, not just reading code.

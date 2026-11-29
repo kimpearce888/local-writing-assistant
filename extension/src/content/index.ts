@@ -819,6 +819,27 @@ engine = new SuggestionEngine({
             widget.dispose();
             widget = null;
           }
+          // The master enable toggle must behave like pause/exclusion:
+          // switching OFF clears every marker immediately instead of
+          // leaving stale highlights until the next focus or rescan.
+          // (shouldRunOnSite() deliberately does not gate on enabled —
+          // registration stays live so re-enabling resumes in place —
+          // so the fresh settings' enabled flag is checked here.)
+          void (async () => {
+            if (!s.enabled) {
+              for (const entry of editors.values()) entry.detach();
+              editors.clear();
+              popup?.hide();
+              widget?.hide();
+            } else if (await shouldRunOnSite()) {
+              await rescanPage();
+            } else {
+              for (const entry of editors.values()) entry.detach();
+              editors.clear();
+              popup?.hide();
+              widget?.hide();
+            }
+          })();
         })
         .catch(() => undefined);
     }

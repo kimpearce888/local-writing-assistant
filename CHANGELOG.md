@@ -4,6 +4,45 @@ All notable changes to Local Writing Assistant are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased — full human-pass re-verification (5 real bugs fixed)
+
+A second exhaustive "use it like a human" campaign over every surface —
+content script, popup, options (every control), side panel (all 41 writing
+actions), humanize feature, background registrations, native host —
+driven as real input in a real Chromium, screenshots + raw results in
+`test-evidence/human-pass/` (report: `HUMAN-PASS-REPORT.md`).
+57 PASS / 0 FAIL / 5 honest environment notes. It found and fixed:
+
+- **Widget menu was unreachable for a real user** — mousedown on the
+  trigger focused the button, the editor blurred, and the blur handler
+  hid the widget before the click could land (traced with a
+  capture-phase event log). The widget root now `preventDefault()`s
+  mousedown so focus never leaves the editor; clicks keep their
+  user-gesture status (needed by `sidePanel.open()`).
+- **Reset settings silently did nothing** — the Reset click blurs the
+  just-edited control, the browser fires its `change`, and that async
+  save raced past the defaults write and resurrected the old values
+  (change landed 2 ms after the reset write). A reset guard now arms on
+  the button's mousedown+focus and re-checks after every await.
+- **Ghost highlights over an emptied editor** — the empty-text path in
+  the suggestion engine early-returned without completing, leaving the
+  previous text's markers and badge visible; it now completes with an
+  empty result.
+- **Master disable left stale markers** — pause and exclusions cleared
+  highlights live but the Enable toggle only gated future analysis; the
+  settings-change handler now detaches everything when `enabled` flips
+  off and rescans when it flips back on.
+- **Synonyms silent no-op** — a reply that parses to zero usable
+  synonyms left an empty list with no message; the panel now shows a
+  muted "(no synonyms found)" placeholder.
+- **Copy truthfulness** — the snippet doc-comment now matches the
+  tested whitespace-stripping contract, and the Options error message no
+  longer promises a "no spaces" rejection that never happens.
+
+All gates re-run green after the fixes: typecheck ×2, Vitest 253/253,
+Go native + integration, Playwright E2E 13/13, removal probe 21/21,
+security + network audits.
+
 ## Unreleased — natural-cadence humanizer (v1.10.2 feature)
 
 - **Every rewrite/modified result now passes through an offline

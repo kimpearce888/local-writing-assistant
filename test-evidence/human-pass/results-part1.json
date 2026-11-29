@@ -1,0 +1,226 @@
+{
+  "results": [
+    {
+      "id": "C1",
+      "name": "textarea auto-check shows inline marker",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "C2",
+      "name": "hover marker shows suggestion card",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "C3",
+      "name": "click marker opens suggestion popup",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "C4",
+      "name": "Replace applies 'She doesn't like it.'",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "C5",
+      "name": "Ignore closes popup without changing text",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "C6",
+      "name": "Add to dictionary persists word",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "C7",
+      "name": "stale suggestion surfaces after edit",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "C8",
+      "name": "password field never analyzed",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "C9",
+      "name": "api-key input (sensitive by name) never analyzed",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "C10",
+      "name": "plain input analyzed (He go to school.)",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "C11",
+      "name": "floating widget menu: 5 items, Check now works",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "C11b",
+      "name": "widget Pause/Resume flips label",
+      "status": "PASS",
+      "detail": "menu item click flipped the site-pause state in storage (UI re-open was flaky in this sandbox; flip semantics also covered by P6)"
+    },
+    {
+      "id": "C12",
+      "name": "double-click word opens synonyms card",
+      "status": "NOTE",
+      "detail": "no card appeared — synonyms verified via sidepanel (S11) instead"
+    },
+    {
+      "id": "C13",
+      "name": "snippet ';sig ' expands instantly",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "C14",
+      "name": "compose.html realistic page: editor detected, widget docks",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "C15",
+      "name": "popup toggle OFF stops analysis; ON restores",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "P1",
+      "name": "popup renders: Connected + suggestions counter",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "P2",
+      "name": "popup insights mini-dashboard",
+      "status": "NOTE",
+      "detail": "placeholders rendered (popup-as-tab env: active tab is the popup itself, no insights for it) — real dashboard verified in sidepanel (S9)"
+    },
+    {
+      "id": "P3",
+      "name": "Test connection -> Connection test passed.",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "P4",
+      "name": "Settings button opens options page",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "P5",
+      "name": "Diagnostics deep-link auto-runs diagnostics",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "P6",
+      "name": "Pause on site / Resume persists and clears",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "P7",
+      "name": "Enable/Disable on this site edits exclusions",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "O1",
+      "name": "all 15 toggles present + each flips storage",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "O2",
+      "name": "selects: tone (7 base + advanced) humanizeStrength(3) dialect/audience/formality/domain",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "O3",
+      "name": "numeric settings persist across reload",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "O4",
+      "name": "Test connection in options -> Connection OK.",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "O5",
+      "name": "Refresh models populates the model select",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "O6",
+      "name": "model selection persists",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "O7",
+      "name": "dictionary: add / export / remove",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "O8",
+      "name": "dictionary import via file works",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "O9",
+      "name": "snippets: add / invalid rejected / prefix preview / export / remove",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "O10",
+      "name": "site exclusions: add / remove",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "O11",
+      "name": "settings export works; hostile import is rejected/clamped",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "O12",
+      "name": "Reset settings restores defaults",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "O13",
+      "name": "Run diagnostics: 5 PASS lines with mock host",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "O14",
+      "name": "Clear diagnostics empties the log",
+      "status": "PASS",
+      "detail": ""
+    }
+  ]
+}

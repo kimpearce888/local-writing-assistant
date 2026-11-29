@@ -743,6 +743,17 @@ async function runSynonyms(): Promise<void> {
     });
     list.appendChild(li);
   }
+  // A model can legitimately answer with zero usable synonyms (e.g. a
+  // single-word reply that filters down to nothing). Silence there looks
+  // like a hung button — show the same muted placeholder style the
+  // dictionary list uses for "(empty)".
+  if (list.children.length === 0) {
+    const li = document.createElement("li");
+    li.className = "tone-chip synonym-chip";
+    li.style.color = "var(--muted, #6b7280)";
+    li.textContent = "(no synonyms found)";
+    list.appendChild(li);
+  }
 }
 
 /* ---------------- Rewrite / tone ops (action menu) ---------------- */

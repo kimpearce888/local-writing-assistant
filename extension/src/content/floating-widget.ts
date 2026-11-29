@@ -191,6 +191,16 @@ export class FloatingWidget {
     if (this.root && this.root.isConnected) return this.root;
     const root = document.createElement("div");
     root.setAttribute(WIDGET_ATTR, "true");
+    // Interacting with the widget must NOT move focus out of the editor:
+    // a plain mousedown on the trigger (or any menu item) focuses the
+    // button, which blurs the editor, whose blur handler hides the widget
+    // BEFORE the click can ever land — the menu was unreachable for every
+    // user. preventDefault() on mousedown keeps focus in the editor; the
+    // subsequent click still fires (and still counts as a user gesture,
+    // which "Open writing panel" needs for sidePanel.open()).
+    root.addEventListener("mousedown", (e) => {
+      e.preventDefault();
+    });
     root.style.cssText = [
       "all:initial",
       "position:fixed",

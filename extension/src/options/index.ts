@@ -137,8 +137,22 @@ async function gatherSettingsFromUI(): Promise<ExtensionSettings> {
   return next;
 }
 
+/**
+ * True while a Reset click is being processed. Clicking Reset blurs the
+ * control the user just edited, and the browser then fires that control's
+ * `change` event — whose saveFromUI write races PAST resetSettings()'s
+ * defaults write and silently resurrects the pre-reset values (observed
+ * in a real Chrome trace: change dispatched 2ms before the reset write,
+ * landing 2ms after it). Arming on the Reset button's mousedown+focus
+ * (both precede the blur→change deterministically) and re-checking after
+ * every await closes the race for both mouse and keyboard users.
+ */
+let resetInProgress = false;
+
 async function saveFromUI(): Promise<void> {
+  if (resetInProgress) return;
   const next = await gatherSettingsFromUI();
+  if (resetInProgress) return; // reset started while gathering — drop this edit
   await saveSettings(next);
 }
 
@@ -319,7 +333,7 @@ function hookControls(): void {
       const bad = $("snippetAddError");
       if (bad) {
         bad.hidden = false;
-        bad.textContent = "Snippet not saved — shortcut must be 1-32 letters/digits (no spaces) and expansion text must be non-empty.";
+        bad.textContent = "Snippet not saved — the shortcut must contain at least one non-whitespace character (max 32; whitespace is stripped) and the expansion text must be non-empty.";
       }
       return;
     }
@@ -413,9 +427,17 @@ function hookControls(): void {
       }
     });
   });
+  ($("resetSettings") as HTMLElement).addEventListener("mousedown", () => {
+    resetInProgress = true;
+  });
+  ($("resetSettings") as HTMLElement).addEventListener("focus", () => {
+    resetInProgress = true;
+  });
   ($("resetSettings") as HTMLElement).addEventListener("click", async () => {
+    resetInProgress = true;
     await resetSettings();
     await loadSettingsToUI();
+    resetInProgress = false;
   });
   ($("runDiag") as HTMLElement).addEventListener("click", async () => {
     await runDiagnostics();

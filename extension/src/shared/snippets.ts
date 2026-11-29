@@ -46,8 +46,10 @@ export interface RawSnippetInput {
  * Normalize a shortcut: trim, lowercase, strip ALL whitespace, collapse
  * to the allowed charset. Returns "" when nothing usable remains.
  *
- * A shortcut must not contain whitespace (it must be typeable as one
- * unbroken run) — any inner whitespace invalidates it.
+ * Whitespace is STRIPPED, not rejected — a shortcut must expand as one
+ * unbroken run while typing, so "my key" and "my\tkey" both save as
+ * "mykey" (covered by tests/snippets.test.ts). An input made of only
+ * whitespace normalizes to "" and is rejected by sanitizeSnippetInput.
  */
 export function normalizeShortcut(raw: unknown): string {
   if (typeof raw !== "string") return "";

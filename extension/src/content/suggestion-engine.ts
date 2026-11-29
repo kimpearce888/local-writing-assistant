@@ -121,6 +121,19 @@ export class SuggestionEngine {
           "Text exceeds max size",
         );
       }
+      // An emptied editor must not keep ghost highlights from its previous
+      // text: the early return used to skip the completion callback, so the
+      // old issues (and their markers/badge) stayed visible over a now-empty
+      // field. Hand the completion path an empty result — same effect as a
+      // no-issues analysis.
+      if (text.length === 0) {
+        this.cbs.onAnalyzeComplete({
+          editorId: adapter.getEditorIdentity(),
+          textHash: "",
+          issues: [],
+          source: "local",
+        });
+      }
       return;
     }
     const hash = hashText(text + "|" + settings.tone + "|" + settings.model);

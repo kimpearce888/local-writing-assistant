@@ -1,0 +1,52 @@
+{
+  "results": [
+    {
+      "id": "H1",
+      "name": "humanize ON result",
+      "status": "PASS",
+      "detail": "THE RESULTS WERE CLEAR. HOWEVER, WE DECIDED TO PROCEED BECAUSE IT IS READY AND IT WILL BE "
+    },
+    {
+      "id": "H2",
+      "name": "humanize OFF result",
+      "status": "PASS",
+      "detail": "IT IS IMPORTANT TO NOTE THAT THE RESULTS WERE CLEAR. HOWEVER, WE DECIDED TO PROCEED BECAUS | differs from ON: true"
+    },
+    {
+      "id": "H3",
+      "name": "strength comparison",
+      "status": "PASS",
+      "detail": "distinct=1 at UI level (mock forces ALL-CAPS; strengths verified at unit level) light=\"THE REPORT WAS FINALIZED. HOWEVER, WE DE\" strong=\"THE REPORT WAS FINALIZED. HOWEVER, WE DE\""
+    },
+    {
+      "id": "H3b",
+      "name": "determinism (same input+strength = same output)",
+      "status": "PASS",
+      "detail": "THE REPORT WAS FINALIZED. HOWEVER, WE DECIDED THAT IT IS REA"
+    },
+    {
+      "id": "B1",
+      "name": "context menus registered",
+      "status": "PASS",
+      "detail": "[\"lwa-check\",\"lwa-detect-tone\",\"lwa-save-snippet\"]"
+    },
+    {
+      "id": "B2",
+      "name": "commands registered",
+      "status": "PASS",
+      "detail": "[{\"name\":\"_execute_action\",\"shortcut\":\"\"},{\"name\":\"check-writing\",\"shortcut\":\"Alt+Shift+L\"},{\"name\":\"open-assistant\",\"shortcut\":\"Alt+Shift+O\"},{\"name\":\"rewrite-selection\",\"shortcut\":\"\"}]"
+    },
+    {
+      "id": "N1",
+      "name": "host stdio roundtrip (framed)",
+      "status": "PASS",
+      "detail": "{\"ok\":true,\"requestId\":\"t1\",\"data\":{\"atLeastOneModel\":true,\"lmStudioReachable\":true,\"message\":\"LOCAL_MOCK_AI mode — no real LM Studio contac"
+    },
+    {
+      "id": "N2",
+      "name": "bash -n on installer scripts",
+      "status": "PASS",
+      "detail": "installer/install.sh, installer/setup-lm-studio.sh, installer/diagnose.sh"
+    }
+  ]
+}
