@@ -15,7 +15,7 @@ Your text never leaves your computer. No cloud AI, no telemetry, no account. The
   <img src="docs/screenshots/suggestion-popup.png" alt="Inline grammar suggestion popup over a real email compose UI — the word 'don\'t have' is underlined and a popup offers Replace / Ignore / Add to dictionary" width="720" />
 </p>
 
-> **v1.10.0** — **offline fast-check**: a deterministic local rule engine catches common errors instantly while you type (zero latency) and keeps real suggestions working even when LM Studio is offline — plus snippets export/import. [See what's new →](CHANGELOG.md)
+> **v1.10.0** — **offline fast-check**: a deterministic local rule engine catches common errors instantly while you type (zero latency) and keeps real suggestions working even when LM Studio is offline — plus snippets export/import. **Natural-cadence rewrites**: every rewrite result is post-processed offline into natural human rhythm — varied sentence length, plain wording, no boilerplate (see docs/HUMANIZE-PLAN.md). [See what's new →](CHANGELOG.md)
 
 ---
 
@@ -186,7 +186,7 @@ npm test                  # all suites
 
 | Suite | What it covers | Count |
 |---|---|---|
-| Vitest | AI response validation + issue-offset reconciliation, offline rule engine, text utils, stale-result protection, sensitive-field detection, prompts + prompt-injection sanitizer, settings validation, UTF-8 truncation, tone/score/goals, snippets, concurrency limiter | 208 |
+| Vitest | AI response validation + issue-offset reconciliation, offline rule engine, text utils, stale-result protection, sensitive-field detection, prompts + prompt-injection sanitizer, settings validation, UTF-8 truncation, tone/score/goals, snippets, concurrency limiter, natural-cadence humanizer (unit + mocked pipeline + options round-trip) | 253 |
 | Go unit | Native-messaging protocol, security allowlists (incl. adversarial URL encodings), payload clamps, LM Studio + Ollama-compat client | 11 |
 | Go integration | Wire-protocol round-trip against built host binary, mock-AI mode; the 4 live-Ollama cases skip honestly when no local Ollama is installed | 16 (12 pass + 4 skip) |
 | Playwright E2E | Real Chrome + mock AI: popup, textarea, contenteditable, replace, password skip, prompt-injection safety, ignore, scroll, side-panel, pause-site | 13 |

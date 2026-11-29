@@ -114,6 +114,22 @@ describe("tell phrases", () => {
     expect(res.text).not.toMatch(/plays a crucial role/);
   });
 
+  it("subject-verb agreement survives substitution across inflections", () => {
+    const cases: Array<[string, RegExp]> = [
+      ["The report delves into the numbers.", /The report (digs into|examines) the numbers\./],
+      ["They delve into the numbers.", /They (dig into|look closely at|examine) the numbers\./],
+      ["She leverages the framework, and he leverages the toolkit.", /[Hh]e (uses|applies) the toolkit\./],
+      ["The policy fosters trust; the rival fosters doubt.", /[Tt]he rival (encourages|builds) doubt\./],
+      ["The chart underscores the dip.", /The chart (highlights|emphasizes) the dip\./],
+      ["It unlocks the potential of the tool.", /It (gets the most out of|makes the most of) the tool\./],
+      ["He navigates the complexities of filing.", /He works through filing\./],
+    ];
+    for (const [input, expected] of cases) {
+      const res = humanizeText(input, { strength: "balanced", seed: SEED });
+      expect(res.text).toMatch(expected);
+    }
+  });
+
   it("'in conclusion' rotates only before a comma", () => {
     const res = humanizeText("In conclusion, the data speaks. The in-conclusion cache is unrelated.", {
       strength: "strong",

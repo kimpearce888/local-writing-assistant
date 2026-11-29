@@ -179,17 +179,27 @@ const HEDGE_FRAMES: readonly string[] = [
  * the sentence-closing-comma position so mid-sentence uses never match.
  */
 const TELL_PHRASES: ReadonlyArray<{ re: RegExp; alts: readonly string[] }> = [
-  { re: /\bdelve(?:s|d)? into\b/gi, alts: ["dig into", "look closely at", "examine"] },
+  // Inflection-aware entries: every alternative agrees with the matched
+  // form so subject-verb agreement survives substitution.
+  { re: /\bdelve into\b/gi, alts: ["dig into", "look closely at", "examine"] },
+  { re: /\bdelves into\b/gi, alts: ["digs into", "examines"] },
+  { re: /\bdelved into\b/gi, alts: ["dug into", "examined"] },
   { re: /\bdelving into\b/gi, alts: ["digging into", "looking closely at"] },
   { re: /\ba testament to\b/gi, alts: ["evidence of", "a sign of"] },
   { re: /\bplays? a (?:crucial|vital|pivotal) role in\b/gi, alts: ["is central to", "matters for"] },
-  { re: /\bunlock(?:s|ed|ing)? the potential of\b/gi, alts: ["get the most out of", "make the most of"] },
+  { re: /\bunlock the potential of\b/gi, alts: ["get the most out of", "make the most of"] },
+  { re: /\bunlocks the potential of\b/gi, alts: ["gets the most out of", "makes the most of"] },
+  { re: /\bunlocked the potential of\b/gi, alts: ["got the most out of"] },
+  { re: /\bunlocking the potential of\b/gi, alts: ["getting the most out of"] },
   { re: /\bin the realm of\b/gi, alts: ["in"] },
   { re: /\ba rich tapestry of\b/gi, alts: ["a varied mix of", "a blend of"] },
   { re: /\bthe ever-evolving landscape of\b/gi, alts: ["the changing world of"] },
-  { re: /\bnavigating the complexities of\b/gi, alts: ["working through"] },
   { re: /\bnavigate the complexities of\b/gi, alts: ["work through"] },
-  { re: /\bunderscore(?:s|d)\b/gi, alts: ["highlight", "emphasize"] },
+  { re: /\bnavigates the complexities of\b/gi, alts: ["works through"] },
+  { re: /\bnavigating the complexities of\b/gi, alts: ["working through"] },
+  { re: /\bunderscore\b/gi, alts: ["highlight", "emphasize"] },
+  { re: /\bunderscores\b/gi, alts: ["highlights", "emphasizes"] },
+  { re: /\bunderscored\b/gi, alts: ["highlighted"] },
   { re: /\bunderscoring\b/gi, alts: ["highlighting", "emphasizing"] },
   { re: /\bpivotal\b/gi, alts: ["key", "central"] },
   { re: /\ba myriad of\b/gi, alts: ["many", "countless"] },
@@ -206,9 +216,16 @@ const OVERUSE_WORDS: ReadonlyArray<{
   alts: readonly string[];
   max: number;
 }> = [
-  { re: /\bleverag(?:e|es|ed|ing)\b/gi, alts: ["use", "apply"], max: 1 },
+  // Inflection-aware: each form has agreeing alternatives.
+  { re: /\bleverage\b/gi, alts: ["use", "apply"], max: 1 },
+  { re: /\bleverages\b/gi, alts: ["uses", "applies"], max: 1 },
+  { re: /\bleveraged\b/gi, alts: ["used"], max: 1 },
+  { re: /\bleveraging\b/gi, alts: ["using"], max: 1 },
   { re: /\brobust\b/gi, alts: ["solid", "dependable"], max: 1 },
-  { re: /\bfoster(?:s|ed|ing)?\b/gi, alts: ["encourage", "build"], max: 1 },
+  { re: /\bfoster\b/gi, alts: ["encourage", "build"], max: 1 },
+  { re: /\bfosters\b/gi, alts: ["encourages", "builds"], max: 1 },
+  { re: /\bfostered\b/gi, alts: ["encouraged"], max: 1 },
+  { re: /\bfostering\b/gi, alts: ["encouraging"], max: 1 },
   { re: /\bsignificantly\b/gi, alts: ["markedly", "notably"], max: 2 },
 ];
 

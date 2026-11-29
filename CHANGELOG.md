@@ -4,6 +4,48 @@ All notable changes to Local Writing Assistant are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased — natural-cadence humanizer (v1.10.2 feature)
+
+- **Every rewrite/modified result now passes through an offline
+  natural-cadence humanizer** — `extension/src/shared/humanize.ts`, a
+  pure deterministic module (no chrome APIs, no network, mirrors the
+  local-check design constraints) applied to every Apply-able rewrite
+  and tone-transform result before the side panel shows it. Research +
+  design: `docs/HUMANIZE-PLAN.md` (detector-signal taxonomy with fetched
+  sources: GLTR arXiv:1906.04043, DetectGPT arXiv:2301.11305, watermark
+  arXiv:2301.10226, GPTZero FAQ, Liang et al. 2023 detector bias). Six
+  passes: hedge-frame promotion ("It is important to note that…" → the
+  clause, capitalized), tell-phrase substitution with inflection-aware
+  agreeing alternatives ("delves into" → "digs into"/"examines"), over-use
+  rationing (robust/leverage/foster/significantly beyond the first hit),
+  sentence-initial connector rotation within the same logical-relation
+  class (adversative never becomes additive), register-gated contraction
+  folding at a seeded rate (formal markers / Formality=Formal disable it —
+  a uniform fold rate would itself be a tell), em-dash rationing with
+  appositive-pair collapse, and burstiness splits of 35+ word sentences
+  (serial lists guarded, never split). Protected spans (URLs, e-mails,
+  code, {placeholders}, markdown link targets) are byte-identical by
+  construction. The prompt side gains a natural-cadence block for the
+  local model (analysis operations get neither the block nor the pass —
+  their text is never applied). Honest-claims rule: the feature is
+  documented and labeled as natural-writing quality; no user-facing copy
+  promises detector scores or evasion.
+- **Settings + UI**: `enableHumanize` (default on) and
+  `humanizeStrength` (light / balanced / strong, default balanced) with
+  storage validation, Options-page toggle + strength select, and a
+  jsdom round-trip test proving disabled persists across a simulated
+  reload. `tests/humanize.test.ts` (33 tests: determinism, protected
+  spans, per-rule behavior, agreement across inflections, serial-list
+  guard, formal gate, strength ordering) + `tests/rewrite-humanize.test.ts`
+  (8 tests: full rewrite/tone pipeline with mocked native host) +
+  `tests/options-humanize.test.ts` (4 tests). Full suite 253/253. The
+  removal probe gained a `humanize` MODULES entry declaring every
+  consumer edit — 21/21 checks across all three registered modules.
+  Full Playwright E2E of the model-backed side-panel flow remains
+  environment-blocked here (no Go toolchain to rebuild the mock host
+  after the sandbox recycle); the deterministic parts are covered by the
+  suites above, and CI runs the complete matrix on push.
+
 ## Unreleased — closing the deferred items (post-v1.10.1)
 
 Everything previously marked "open/skipped/deferred" that could be

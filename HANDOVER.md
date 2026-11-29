@@ -139,6 +139,16 @@ Live browser check (what was done in this session):
   `test-evidence/E2E-REPORT.md`; the E2E harness itself lives in `test-lab/`
   (single-call foreground design — it needs Xvfb + the AI shim alive in the
   same shell invocation; see test-lab/session-*.cjs headers).
+- **Natural-cadence humanizer (post-v1.10.1 feature)**: every Apply-able
+  rewrite/tone result passes through `extension/src/shared/humanize.ts`
+  (offline, deterministic, seeded; research + design in
+  `docs/HUMANIZE-PLAN.md`). Gated by `enableHumanize` (default on) +
+  `humanizeStrength` in Settings. Suite is now 253 Vitest tests; removal
+  probe 21/21 across local-check, snippets and humanize. Full Playwright
+  E2E of the model-backed flow was NOT re-run for this feature in
+  recycle #5's environment (no Go toolchain to rebuild the mock host) —
+  covered instead by 33 unit + 8 mocked-pipeline + 4 options-page tests,
+  and CI runs the full matrix on push.
 
 ## 5. Known open items / decisions left for the next session
 
