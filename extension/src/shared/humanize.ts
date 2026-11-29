@@ -9,7 +9,8 @@
  * research behind every rule and the honest-claims rule (this is a
  * writing-quality feature; it never promises detector scores).
  *
- * Design constraints (mirrors shared/local-check.ts / snippets.ts):
+ * Design constraints (same discipline as the offline rule engine and the
+ * snippet matcher):
  *  - NO chrome.* APIs, NO DOM, NO network. Pure text-in → text-out.
  *  - Deterministic: the same (text, seed, options) always produce the
  *    same output. Callers derive the seed from the text itself, so
