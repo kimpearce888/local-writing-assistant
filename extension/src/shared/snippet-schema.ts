@@ -4,10 +4,10 @@
  *
  * The SCHEMA (types, limits, sanitization, id generation) is foundation
  * code: it is consumed by storage (CRUD writes), the Options UI, and the
- * snippets matcher module. The MATCHER (findSnippetMatch) is the
- * removable snippets feature and lives in `src/snippets/` — see
- * DEPENDENCY_RULES.md §3 for why this split keeps the dependency
- * direction clean (foundation never imports modules).
+ * snippets matcher module. The MATCHER is the removable snippets feature
+ * and lives in `src/snippets/` — see DEPENDENCY_RULES.md §3 for why this
+ * split keeps the dependency direction clean (foundation never imports
+ * modules).
  *
  * This file is PURE (no chrome.* APIs, no DOM).
  */
