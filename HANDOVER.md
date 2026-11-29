@@ -1,4 +1,4 @@
-# HANDOVER — Local Writing Assistant (full state as of 2026-11-27)
+# HANDOVER — Local Writing Assistant (full state as of 2026-11-29, v1.11.1)
 
 > Read this first. It captures everything discovered, fixed, verified, and left open
 > in the audit/fix session for `https://github.com/kimpearce888/local-writing-assistant`.
@@ -9,7 +9,7 @@ The repo is a **Chrome MV3 extension + Go native-messaging host** that sends sel
 text to a local LM Studio (or Ollama) endpoint for rewrite/continue/explain/summarize.
 The original code was mostly *offered but never built or broken*: every feature had at
 least one real bug. All of them were found by end-to-end human-style testing, fixed,
-unit-tested, and verified in a real browser. Current state (v1.11.0):
+unit-tested, and verified in a real browser. Current state (v1.11.1):
 
 - feature-complete writing surface (inline checks, side panel with
   Check/Insights/Rewrite/Write/Evaluate tabs, snippets with export/import,
@@ -18,14 +18,24 @@ unit-tested, and verified in a real browser. Current state (v1.11.0):
   the popup (multi-document sidebar, rich-text editor, autosave, 25-slot
   version history, .txt/.md/.html import, .md/.txt/.html/.docx export,
   print, Review + AI Assist + Humanize panels — see `docs/DOCS-PLAN.md`);
+- **GAADS structural refactor (v1.11.1)** — every module now owns its
+  code: single-consumer files moved out of `shared/` into their owning
+  module (docs/, content/, background/); local-check, humanize and
+  snippets promoted to real module directories; the snippet data schema
+  moved to the foundation (`shared/snippet-schema.ts`); the humanize
+  prompt block is dependency-inverted (the shared prompt builders import
+  no module). Zero behavior change. Baseline docs added at the root:
+  `ARCHITECTURE.md`, `MODULE_MAP.md`, `DEPENDENCY_RULES.md`, `AGENTS.md`,
+  `architecture/decisions/0001-gaads-structural-refactor.md`;
 - **24/24 human-like E2E scenarios PASSED against a REAL LLM** (real Chromium,
   real X11 input for native context menus, real native-messaging host,
   LM Studio-compatible shim backed by a live model) — harness in `test-lab/`,
   screenshots + AI call logs in `test-evidence/`, report in
   `test-evidence/E2E-REPORT.md`;
-- GAADS-audited (v1.8/v1.9/v1.10.x additions, then the v1.11.0 Docs feature)
-  with an executable removability probe (`npm run test:removal`, now 4
-  modules — local-check, snippets, humanize, docs);
+- GAADS-audited (v1.8/v1.9/v1.10.x additions, then the v1.11.0 Docs feature,
+  then the v1.11.1 structural refactor) with an executable removability
+  probe (`npm run test:removal` — 4 modules, 28/28 checks, all directory
+  removals now);
 - 292 unit tests + 22 Playwright E2E (9 of them for Docs) green; CI enforces
   typecheck/tests/audits/e2e on every push.
 
@@ -155,8 +165,9 @@ Live browser check (what was done in this session):
   (single-call foreground design — it needs Xvfb + the AI shim alive in the
   same shell invocation; see test-lab/session-*.cjs headers).
 - **Natural-cadence humanizer (post-v1.10.1 feature)**: every Apply-able
-  rewrite/tone result passes through `extension/src/shared/humanize.ts`
-  (offline, deterministic, seeded; research + design in
+  rewrite/tone result passes through `extension/src/humanize/`
+  (its own module directory since the v1.11.1 GAADS refactor; offline,
+  deterministic, seeded; research + design in
   `docs/HUMANIZE-PLAN.md`). Gated by `enableHumanize` (default on) +
   `humanizeStrength` in Settings. Suite is now 253 Vitest tests; removal
   probe 21/21 across local-check, snippets and humanize. Full Playwright

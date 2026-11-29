@@ -1,9 +1,10 @@
 # LWD Docs — full-page writing workspace: research + implementation plan
 
 Status: PLANNED → IMPLEMENTED in the same commit series (see CHANGELOG).
-Module: `extension/src/shared/docs-store.ts` (persistence),
-`extension/src/shared/docs-html.ts` (portable formats),
-`extension/src/docs/*` (full-page app), plus popup entry, vite entry, E2E.
+Module: `extension/src/docs/` — one module directory since the v1.11.1
+GAADS refactor: `docs-store.ts` (persistence), `docs-html.ts` (portable
+formats), `signal.ts`, `index.ts` + `docs.css` (full-page app), plus the
+popup entry, vite entry, E2E.
 Standard: follows the Global AI Agent Development Standard (GAADS) —
 independent modules, explicit contracts, safe enable/disable, tested removal
 path, truthful verification.
@@ -66,12 +67,12 @@ full-page writing app built around three pillars the screenshots show:
 
 ### 3.1 Modules (leaf, removal-safe)
 
-- **`shared/docs-html.ts`** — pure functions: `sanitizeDocHtml`
+- **`docs/docs-html.ts`** — pure functions: `sanitizeDocHtml`
   (allowlist sanitizer — scripts/handlers/foreign objects never survive),
   `docHtmlToText`, `docHtmlToMarkdown`, `wrapStandaloneHtml`,
   `buildDocx` (minimal stored-entry OOXML zip with CRC-32 — Word/
   LibreOffice/Google Docs compatible). No chrome.* APIs, no DOM.
-- **`shared/docs-store.ts`** — typed CRUD over `chrome.storage.local`:
+- **`docs/docs-store.ts`** — typed CRUD over `chrome.storage.local`:
   index + document bodies + per-document version snapshots. All reads
   re-validate; writes are capped (50 docs, 200 KiB body, 25 versions per
   doc) so the ~10 MB local quota cannot be exhausted silently.

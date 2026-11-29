@@ -1,7 +1,8 @@
 # Natural-cadence humanizer — research + implementation plan
 
 Status: PLANNED → IMPLEMENTED in the same commit series (see CHANGELOG).
-Module: `extension/src/shared/humanize.ts` (+ wiring, tests, docs).
+Module: `extension/src/humanize/` (its own module directory since the
+v1.11.1 GAADS refactor) (+ wiring, tests, docs).
 Standard: follows the Global AI Agent Development Standard (GAADS) —
 independent module, explicit contract, safe enable/disable, tested removal
 path, truthful verification.
@@ -106,7 +107,7 @@ must NOT promise detector evasion or "undetectable" results.
 - **Responsibility**: post-process any rewritten text into natural human
   cadence via deterministic, seeded, offline text edits; plus the
   prompt-side block for the generator path.
-- **Public contract** (`shared/humanize.ts`):
+- **Public contract** (`src/humanize/index.ts`):
   ```ts
   export type HumanizeStrength = "light" | "balanced" | "strong";
   export interface HumanizeOptions { strength: HumanizeStrength; seed?: number }
@@ -124,9 +125,11 @@ must NOT promise detector evasion or "undetectable" results.
   (text, seed): the caller derives the seed from the text hash, so the
   same input always yields the same output; the LLM path provides the
   run-to-run variability itself.
-- **Consumers** (declared): `shared/rewrite.ts` (both rewrite and tone
-  paths, gated on settings; analysis operations bypass humanization),
-  `shared/prompts.ts` (block builder), settings module (types/storage/
+- **Consumers** (declared): `background/rewrite.ts` (both rewrite and tone
+  paths, gated on settings; analysis operations bypass humanization; also
+  composes the prompt block — dependency inversion since v1.11.1, so the
+  shared prompt builders take a pre-rendered `humanizeBlock` string and
+  import nothing from this module), settings module (types/storage/
   Options UI own the toggle + strength).
 - **Enable/disable**: `enableHumanize` (default true) +
   `humanizeStrength` (light/balanced/strong, default balanced) in

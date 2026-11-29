@@ -4,6 +4,63 @@ All notable changes to Local Writing Assistant are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## v1.11.1 — GAADS structural refactor: every module owns its code
+
+An internal architecture refactor per the Global AI Agent Development
+Standard (GAADS, `recursive-feature-independence` skill). **Zero behavior
+change** — 292/292 unit tests, 22/22 E2E tests, and the full Go/cross-compile
+gate set pass unchanged; prompt output is byte-identical. Decision record:
+`architecture/decisions/0001-gaads-structural-refactor.md`. New baseline
+docs: `ARCHITECTURE.md`, `MODULE_MAP.md`, `DEPENDENCY_RULES.md`, `AGENTS.md`.
+
+**Ownership moves** (single-consumer files leave `shared/` — verified by
+import analysis)
+
+- `shared/docs-html.ts` + `shared/docs-store.ts` → `src/docs/` (their only
+  consumer was the docs surface; the docs module is now ONE directory:
+  store + HTML layer + signal + app + CSS)
+- `shared/concurrency.ts` + `shared/i18n.ts` → `src/content/`
+  (content-only utilities)
+- `shared/rewrite.ts` + `shared/native-bridge.ts` → `src/background/`
+  (the rewrite pipeline and the native-messaging client are background
+  infrastructure — nothing else can use them)
+
+**Module promotions** (removal-probe modules get real directories)
+
+- `shared/local-check.ts` → `src/local-check/index.ts`
+- `shared/humanize.ts` → `src/humanize/index.ts`
+- `shared/snippets.ts` → `src/snippets/index.ts` (matcher only — see below)
+
+**Dependency-direction fixes** (foundation no longer imports modules)
+
+- **Snippet data schema extracted to the foundation** (`shared/snippet-schema.ts`):
+  the types, limits, sanitization and id generation are the storage
+  contract consumed by storage CRUD, the Options UI and the matcher; the
+  removable snippets module is the matcher alone. Storage now keeps FULL
+  validation with zero module coupling — the removal probe's storage
+  stub-injection edit is gone entirely
+- **Prompt-block dependency inversion**: `buildRewritePrompt`/`buildTonePrompt`
+  now accept an optional pre-rendered `humanizeBlock` string composed by the
+  caller (`background/rewrite.ts`) from the humanize module. `shared/prompts.ts`
+  imports no module and needs zero edits when humanize is removed
+
+**Removal probe (GAADS §6)**
+
+- Updated to the new structure: 4 modules (local-check, snippets, humanize,
+  docs) are now DIRECTORY removals; **28/28 checks pass** — each module is
+  deleted in a disposable worktree with only its declared consumers excised,
+  then typecheck + production build + the full remaining unit suite +
+  a stale-reference scan prove unrelated functionality intact
+
+**Verification (all re-run post-refactor)**
+
+typecheck PASS · typecheck:tests PASS · 292/292 units (25 files) PASS ·
+production build PASS · network + security audits PASS · go vet PASS ·
+Go native + integration tests PASS (live-Ollama deployment checks skip
+without a local model, by design) · Windows + Linux cross-compile PASS ·
+22/22 Playwright E2E PASS (real Chromium via Xvfb + real native-host
+binary + mock AI) · removal probe 28/28 PASS
+
 ## v1.11.0 — LWD Docs: a full-page writing workspace
 
 A Grammarly Docs-style workspace inside the extension (`docs.html`, opened
