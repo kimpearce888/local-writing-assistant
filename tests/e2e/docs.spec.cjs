@@ -18,7 +18,9 @@ async function openDocs(context) {
   const page = await context.newPage();
   await page.goto(DOCS_URL);
   await page.waitForLoadState("domcontentloaded");
-  await page.waitForSelector("#editor", { timeout: 15_000 });
+  // data-ready="1" flips on after the initial document load — typing
+  // before it can be wiped (the init race the gate exists to prevent).
+  await page.waitForSelector('#editor[data-ready="1"]', { timeout: 15_000 });
   return page;
 }
 

@@ -1317,6 +1317,16 @@ async function init(): Promise<void> {
   if (!doc) doc = await createDoc();
   await openDoc(doc.id);
   activatePanel("review");
+  // Readiness gate: the editor was contenteditable="false" while the
+  // initial document loaded (typing before this point would be wiped by
+  // openDoc's innerHTML assignment). Flip it on last, and expose the
+  // state for tests/assistive tech.
+  const editor = $("editor") as HTMLElement | null;
+  if (editor) {
+    editor.contentEditable = "true";
+    editor.setAttribute("data-ready", "1");
+    editor.focus();
+  }
 }
 
 void init();

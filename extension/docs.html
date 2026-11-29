@@ -60,7 +60,11 @@
         </div>
       </div>
       <div class="editor-wrap" id="editorWrap">
-        <div id="editor" contenteditable="true" spellcheck="true" role="textbox"
+        <!-- contenteditable starts FALSE and flips on when init() has
+             loaded the first document (data-ready="1"). Otherwise typing
+             in the window before the initial load completes is silently
+             wiped by openDoc's innerHTML assignment (found by CI E2E). -->
+        <div id="editor" contenteditable="false" spellcheck="true" role="textbox"
           aria-multiline="true" aria-label="Document body"
           data-placeholder="Start writing, or paste your text. Everything stays on this device."></div>
       </div>
