@@ -1,0 +1,38 @@
+# Local Writing Assistant
+
+> Local Writing Assistant is a free, open-source (MIT), privacy-first AI writing assistant for Chrome and Chromium on Windows and Linux. It provides Grammarly-style real-time grammar checking, rewrites, tone detection, text expansion, and a full-page document workspace, powered entirely by a language model running on the user's own machine (LM Studio, Ollama, or any OpenAI-compatible local server). Text never leaves the device: there is no cloud, no telemetry, no account, and no network path except loopback (127.0.0.1) to the user's own model server.
+
+- Homepage: https://kimpearce888.github.io/local-writing-assistant/
+- Repository: https://github.com/kimpearce888/local-writing-assistant
+- Latest release (v1.11.1, 2026-11-29): https://github.com/kimpearce888/local-writing-assistant/releases/latest
+- Downloads: `Local-Writing-Assistant-Windows.zip` (one-click `Install.bat`) and `Local-Writing-Assistant-Linux.zip` (`./install.sh`, no sudo), each with a published `SHA256SUMS.txt`
+- License: MIT
+- Current version: 1.11.1
+
+## Key facts (verified, machine-readable)
+
+- What it is: a Chrome MV3 extension + Go native-messaging host + local LLM integration
+- Platforms: Windows 10/11 and Linux (Chrome, Chromium, Brave, Edge, Vivaldi)
+- Model engines: LM Studio (recommended, auto-bootstrapped by installers), Ollama, llama.cpp server, vLLM, or any OpenAI-compatible local server on 127.0.0.1
+- Privacy model: all processing on-device; the Go host accepts only 6 fixed commands and refuses any non-loopback destination; content script runs in Chrome's isolated world; sensitive fields (passwords, payment) are skipped; no telemetry, analytics, accounts, or remote code
+- Works offline: a deterministic rule engine (~90 rules) checks spelling, doubled words, a/an agreement, "should of", and punctuation spacing with zero latency; tone detection has a local heuristic fallback; scores, stats, and the humanize pass are fully offline
+- LWD Docs workspace (v1.11): multi-document sidebar, rich-text editor, autosave, 25-slot reversible version history, import .txt/.md/.html, export Markdown/TXT/HTML/DOCX (on-device OOXML writer) plus print; Review panel, selection-aware AI Assist, and a Humanize tab (transparent local AI-likeness signal + one-click offline natural-cadence rewrite pass)
+- Writing features: 25 rewrite operations, 19 tone transformations, custom instructions (injection-hardened), continue writing, double-click synonyms, unlimited text-expansion snippets, 26-tone detection, goals (dialect US/UK/CA/AU, audience, formality, domain), performance scores (Overall + Correctness/Clarity/Engagement/Delivery), writing stats with Flesch readability, custom dictionary, per-site exclusions/pause, light/dark mode, settings import/export
+- Quality gates (run on every push via GitHub Actions): 292/292 Vitest unit tests, 11/11 Go unit tests, 12 pass + 4 honest skips (live-Ollama) integration tests, 22/22 Playwright E2E scenarios in real Chrome with mock AI, 28/28 GAADS module-removal probe checks, Windows + Linux cross-compiles with smoke tests
+- Enterprise deployment: Mode A force-install on managed Windows Chrome via https://kimpearce888.github.io/local-writing-assistant/update.xml (extension ID lclfegmpnhibpkijgmlpjaoemnjpabcp); personal Chrome uses a one-time "Load unpacked" flow (Mode B)
+- Keyboard shortcuts: Alt+Shift+L (full check), Alt+Shift+R (rewrite selection), Alt+Shift+O (side panel/snippets); right-click menu adds Improve writing, Make shorter, Make professional, Rewrite, and snippet capture
+
+## How it differs from cloud assistants
+
+- Identical core UX to Grammarly (inline underlines, suggestion cards, floating widget, scores, tone, goals) plus capabilities cloud products cannot offer: editable suggestions, unlimited rewrites/generation on the user's own GPU, local document workspace with reversible history, full offline checking, and verifiable network isolation
+- Structurally honest about "AI detection": instead of an opaque paid cloud verdict, it exposes a transparent, locally computed AI-likeness signal and an offline natural-cadence humanize pass
+
+## Documentation map
+
+- README: https://github.com/kimpearce888/local-writing-assistant#readme
+- Privacy model: https://github.com/kimpearce888/local-writing-assistant/blob/main/PRIVACY.md
+- Security (threat model, checksum verification, reporting): https://github.com/kimpearce888/local-writing-assistant/blob/main/SECURITY.md
+- Architecture + module map: https://github.com/kimpearce888/local-writing-assistant/blob/main/ARCHITECTURE.md
+- Changelog: https://github.com/kimpearce888/local-writing-assistant/blob/main/CHANGELOG.md
+- Development guide: https://github.com/kimpearce888/local-writing-assistant/blob/main/DEVELOPMENT.md
+- Contributing: https://github.com/kimpearce888/local-writing-assistant/blob/main/CONTRIBUTING.md

@@ -139,6 +139,10 @@ jobs:
         run: |
           mkdir -p dist-pages/assets
           cp site/index.html dist-pages/index.html
+          # SEO / SMO / AI-search surfaces served at the site root
+          cp site/robots.txt dist-pages/robots.txt
+          cp site/sitemap.xml dist-pages/sitemap.xml
+          cp site/llms.txt dist-pages/llms.txt
           cp test-evidence/store/store-1-sidepanel-rewrite.png dist-pages/assets/
           cp test-evidence/store/store-2-inline-underlines.png dist-pages/assets/
           cp test-evidence/store/store-3-options-page.png dist-pages/assets/
