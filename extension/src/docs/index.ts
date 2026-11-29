@@ -6,7 +6,7 @@
  * service worker's generic handlers (`side-panel-*`), so validation,
  * prompt building, caching, and the humanizer stay in ONE code path
  * shared with the side panel. All persistence is local
- * (chrome.storage.local) via shared/docs-store.ts.
+ * (chrome.storage.local) via ./docs-store.ts.
  *
  * Outside the extension runtime (plain browser tab) the page degrades
  * to demo mode: an in-memory storage shim keeps it functional, and AI
@@ -25,19 +25,19 @@ import {
   restoreVersion,
   saveDoc,
   snapshotDoc,
-} from "../shared/docs-store";
+} from "./docs-store";
 import {
   buildDocx,
   docHtmlToMarkdown,
   docHtmlToText,
   sanitizeDocHtml,
   wrapStandaloneHtml,
-} from "../shared/docs-html";
+} from "./docs-html";
 import { computeAiLikeness } from "./signal";
 import { computeTextStats } from "../shared/analysis";
 import { computeScoreBreakdown, scoreBand } from "../shared/score";
-import { localCheck } from "../shared/local-check";
-import { humanizeText, seedForText } from "../shared/humanize";
+import { localCheck } from "../local-check";
+import { humanizeText, seedForText } from "../humanize";
 import {
   ANALYSIS_OPERATIONS,
   DEFAULT_SETTINGS,

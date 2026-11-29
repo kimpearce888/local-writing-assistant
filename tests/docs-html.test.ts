@@ -14,8 +14,8 @@ import {
   parseDocBlocks,
   sanitizeDocHtml,
   wrapStandaloneHtml,
-} from "../extension/src/shared/docs-html";
-import { markdownToDocHtml } from "../extension/src/shared/docs-store";
+} from "../extension/src/docs/docs-html";
+import { markdownToDocHtml } from "../extension/src/docs/docs-store";
 
 describe("sanitizeDocHtml", () => {
   it("strips script/style/iframe content entirely", () => {

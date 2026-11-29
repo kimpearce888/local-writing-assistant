@@ -4,7 +4,7 @@
  */
 
 import { describe, expect, it, vi } from "vitest";
-import { Semaphore } from "../extension/src/shared/concurrency";
+import { Semaphore } from "../extension/src/content/concurrency";
 
 function deferred<T>(): { promise: Promise<T>; resolve: (v: T) => void } {
   let resolve!: (v: T) => void;

@@ -18,7 +18,7 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 
 const rawQueue: string[] = [];
-vi.mock("../extension/src/shared/native-bridge", () => ({
+vi.mock("../extension/src/background/native-bridge", () => ({
   sendNative: vi.fn(async () => ({
     ok: true,
     data: { raw: rawQueue.shift() ?? "" },
@@ -33,7 +33,7 @@ vi.mock("../extension/src/shared/storage", () => ({
   }),
 }));
 
-import { runRewrite, runToneTransform } from "../extension/src/shared/rewrite";
+import { runRewrite, runToneTransform } from "../extension/src/background/rewrite";
 import { DEFAULT_SETTINGS } from "../extension/src/shared/types";
 
 function rawOf(rewritten: string): string {
@@ -85,7 +85,7 @@ describe("runRewrite → natural-cadence pass", () => {
   });
 
   it("the model prompt carries the natural-cadence block for apply-able ops only", async () => {
-    const { sendNative } = await import("../extension/src/shared/native-bridge");
+    const { sendNative } = await import("../extension/src/background/native-bridge");
     rawQueue.push(rawOf("Fine text."));
     await runRewrite("placeholder", "improve");
     let payload = (sendNative as ReturnType<typeof vi.fn>).mock.calls.at(-1)?.[1] as {
@@ -102,7 +102,7 @@ describe("runRewrite → natural-cadence pass", () => {
   });
 
   it("custom operations get the block too", async () => {
-    const { sendNative } = await import("../extension/src/shared/native-bridge");
+    const { sendNative } = await import("../extension/src/background/native-bridge");
     rawQueue.push(rawOf("It should be noted that the sky is blue."));
     await runRewrite("placeholder", "custom", "make it factual");
     const payload = (sendNative as ReturnType<typeof vi.fn>).mock.calls.at(-1)?.[1] as {

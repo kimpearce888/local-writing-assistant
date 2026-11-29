@@ -13,7 +13,6 @@
  */
 
 import { ANALYSIS_OPERATIONS, RewriteOperation, ToneMode, WritingGoals } from "./types";
-import { buildHumanizePromptBlock } from "./humanize";
 
 const COMMON_RULES = `
 You are a writing-assistant analyzer running fully locally on the user's machine.
@@ -131,10 +130,12 @@ ${GRAMMAR_RULES}`,
 export function buildRewritePrompt(opts: {
   operation: RewriteOperation;
   customInstruction?: string;
-  /** Include the natural-cadence block (docs/HUMANIZE-PLAN.md §1.4).
-   *  Only for operations whose output the user can Apply — analysis
+  /** Pre-rendered natural-cadence block (docs/HUMANIZE-PLAN.md §1.4),
+   *  supplied by the caller from the humanize module — dependency
+   *  inversion: this foundation layer stays feature-agnostic. Only pass
+   *  it for operations whose output the user can Apply; analysis
    *  operations never rewrite, so the block is meaningless there. */
-  humanize?: boolean;
+  humanizeBlock?: string;
 }): { system: string } {
   const opDescriptions: Record<RewriteOperation, string> = {
     improve: "Improve the clarity and quality of the writing while preserving meaning.",
@@ -202,10 +203,7 @@ export function buildRewritePrompt(opts: {
     ? `
 Do NOT rewrite, summarize-into-replacement, or alter the user's text. This is an analysis request: put your full analysis in the "rewritten" field as plain text (short lines or bullets are fine), and leave "explanation" empty.`
     : "";
-  const humanizeBlock =
-    opts.humanize && !ANALYSIS_OPERATIONS.has(opts.operation)
-      ? `\n\n${buildHumanizePromptBlock()}`
-      : "";
+  const humanizeBlock = opts.humanizeBlock ? `\n\n${opts.humanizeBlock}` : "";
   return {
     system: `${COMMON_RULES}
 
@@ -232,8 +230,9 @@ export function sanitizeCustomInstruction(instruction: string): string {
 
 export function buildTonePrompt(opts: {
   tone: ToneMode;
-  /** Include the natural-cadence block (docs/HUMANIZE-PLAN.md §1.4). */
-  humanize?: boolean;
+  /** Pre-rendered natural-cadence block (docs/HUMANIZE-PLAN.md §1.4),
+   *  supplied by the caller from the humanize module. */
+  humanizeBlock?: string;
 }): {
   system: string;
 } {
@@ -274,7 +273,7 @@ export function buildTonePrompt(opts: {
     system: `${COMMON_RULES}
 
 ${toneDescriptions[opts.tone]}${
-      opts.humanize ? `\n\n${buildHumanizePromptBlock()}` : ""
+      opts.humanizeBlock ? `\n\n${opts.humanizeBlock}` : ""
     }
 
 Return ONLY JSON in this shape:

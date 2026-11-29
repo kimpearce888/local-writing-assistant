@@ -21,7 +21,7 @@ import {
   buildHumanizePromptBlock,
   humanizeText,
   seedForText,
-} from "../extension/src/shared/humanize";
+} from "../extension/src/humanize";
 import { DEFAULT_SETTINGS, HUMANIZE_STRENGTHS } from "../extension/src/shared/types";
 import { validateSettings } from "../extension/src/shared/storage";
 

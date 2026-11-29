@@ -25,8 +25,8 @@ import {
 import { buildGrammarPrompt } from "../shared/prompts";
 import { parseGrammarResponse } from "../shared/ai-validation";
 import { hashText, truncateToUtf8Bytes } from "../shared/text-utils";
-import { Semaphore } from "../shared/concurrency";
-import { localCheck, mergeIssues } from "../shared/local-check";
+import { Semaphore } from "./concurrency";
+import { localCheck, mergeIssues } from "../local-check";
 import { getSettings, getDictionary, getIgnoredWords, ignoreSuggestionOnce } from "../shared/storage";
 
 /**

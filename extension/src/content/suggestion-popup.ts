@@ -13,7 +13,7 @@
  */
 
 import { escapeHtml } from "../shared/ai-validation";
-import { t } from "../shared/i18n";
+import { t } from "./i18n";
 import { TaggedIssue } from "./suggestion-engine";
 
 export interface PopupCallbacks {

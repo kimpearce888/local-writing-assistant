@@ -19,7 +19,7 @@ import {
   Snippet,
   makeSnippetId,
   sanitizeSnippetInput,
-} from "./snippets";
+} from "./snippet-schema";
 
 const KEY_SETTINGS = "settings";
 const KEY_DICTIONARY = "customDictionary";

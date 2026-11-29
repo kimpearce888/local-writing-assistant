@@ -11,7 +11,7 @@ import {
   NativeRequest,
   NativeResponse,
   NATIVE_HOST_NAME,
-} from "./types";
+} from "../shared/types";
 
 type PendingEntry = {
   resolve: (resp: NativeResponse) => void;

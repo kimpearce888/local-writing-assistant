@@ -13,7 +13,7 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { localCheck, mergeIssues } from "../extension/src/shared/local-check";
+import { localCheck, mergeIssues } from "../extension/src/local-check";
 import { Issue } from "../extension/src/shared/types";
 
 const ALL = { spelling: true, grammar: true, punctuation: true };

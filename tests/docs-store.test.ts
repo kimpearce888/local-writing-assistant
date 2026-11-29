@@ -18,7 +18,7 @@ import {
   restoreVersion,
   saveDoc,
   snapshotDoc,
-} from "../extension/src/shared/docs-store";
+} from "../extension/src/docs/docs-store";
 
 type Store = Map<string, unknown>;
 

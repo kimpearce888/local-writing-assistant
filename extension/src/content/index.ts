@@ -28,10 +28,11 @@ import {
   getSettings,
   getSnippets,
 } from "../shared/storage";
-import { findSnippetMatch, Snippet } from "../shared/snippets";
+import { findSnippetMatch } from "../snippets";
+import type { Snippet } from "../shared/snippet-schema";
 import { computeTextStats } from "../shared/analysis";
 import { hashText } from "../shared/text-utils";
-import { t } from "../shared/i18n";
+import { t } from "./i18n";
 import { createPerKeyDebouncer } from "../shared/debounce";
 import { computeScoreBreakdown } from "../shared/score";
 import { detectTone } from "../shared/tone";

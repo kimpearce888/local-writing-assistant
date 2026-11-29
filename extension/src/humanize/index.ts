@@ -26,7 +26,7 @@
  * "humanize") — `npm run test:removal` proves the feature strips cleanly.
  */
 
-import type { HumanizeStrength } from "./types";
+import type { HumanizeStrength } from "../shared/types";
 
 /* ------------------------------------------------------------------ */
 /* Public contract                                                     */

@@ -197,7 +197,7 @@ export const DEFAULT_GOALS: WritingGoals = {
 
 /**
  * Natural-cadence humanizer strength (owned by the settings vocabulary;
- * consumed by shared/humanize.ts — see docs/HUMANIZE-PLAN.md).
+ * consumed by the humanize module — see docs/HUMANIZE-PLAN.md).
  */
 export type HumanizeStrength = "light" | "balanced" | "strong";
 

@@ -36,10 +36,12 @@ const REPO = path.resolve(__dirname, "..");
 const MODULES = [
   {
     key: "local-check",
-    description: "offline fast-check rule engine (added v1.10.0)",
-    module: "extension/src/shared/local-check.ts",
+    description:
+      "offline fast-check rule engine (added v1.10.0; promoted from shared/ " +
+      "to its own module directory in v1.11.1)",
+    module: "extension/src/local-check",
     test: "tests/local-check.test.ts",
-    stalePattern: "localCheck|mergeIssues|shared/local-check",
+    stalePattern: "localCheck|mergeIssues|\\.\\./local-check",
     note:
       "the enableLocalChecks setting (types/storage/Options UI) is owned by " +
       "the settings module and is intentionally inert after this probe; a " +
@@ -49,7 +51,7 @@ const MODULES = [
         file: "extension/src/content/suggestion-engine.ts",
         edits: [
           {
-            from: 'import { localCheck, mergeIssues } from "../shared/local-check";\n',
+            from: 'import { localCheck, mergeIssues } from "../local-check";\n',
             to: "",
           },
           {
@@ -107,7 +109,7 @@ const MODULES = [
         file: "extension/src/background/service-worker.ts",
         edits: [
           {
-            from: 'import { localCheck, mergeIssues } from "../shared/local-check";\n',
+            from: 'import { localCheck, mergeIssues } from "../local-check";\n',
             to: "",
           },
           {
@@ -138,7 +140,7 @@ const MODULES = [
         file: "extension/src/docs/index.ts",
         edits: [
           {
-            from: 'import { localCheck } from "../shared/local-check";\n',
+            from: 'import { localCheck } from "../local-check";\n',
             to: "",
           },
           {
@@ -159,23 +161,31 @@ const MODULES = [
   },
   {
     key: "snippets",
-    description: "text-expansion matcher (added v1.9.0) — consumed by shared/storage.ts (validation) + content/sidepanel (expansion)",
-    module: "extension/src/shared/snippets.ts",
+    description:
+      "text-expansion matcher (added v1.9.0; promoted from shared/ to its " +
+      "own module directory in v1.11.1) — consumed by content + sidepanel " +
+      "(expansion). The snippet DATA SCHEMA is foundation code " +
+      "(shared/snippet-schema.ts) and is NOT part of the removable module",
+    module: "extension/src/snippets",
     test: "tests/snippets.test.ts",
-    // NOTE: anchored on import sites, NOT on "shared/snippets" generally —
-    // shared/local-check.ts carries a documentation comment that mentions
-    // the snippets module and must NOT count as a stale reference.
-    stalePattern: 'findSnippetMatch|from "../shared/snippets"',
+    // NOTE: anchored on import sites and the matcher symbol, NOT on
+    // "snippets" generally — the foundation schema (snippet-schema.ts)
+    // and its mentions elsewhere must NOT count as stale references.
+    stalePattern: "findSnippetMatch|\\.\\./snippets",
     note:
-      "the snippet storage + options-page manager (getSnippets, export/" +
-      "import) is owned by the storage module and keeps working after this " +
-      "probe; expansion simply never fires because the matcher is gone.",
+      "the snippet storage + options-page manager (getSnippets, export/import) " +
+      "is owned by the storage module and keeps working after this probe with " +
+      "FULL validation — the data schema (shared/snippet-schema.ts) is " +
+      "foundation code and survives; expansion simply never fires because the " +
+      "matcher is gone.",
     consumers: [
       {
         file: "extension/src/content/index.ts",
         edits: [
           {
-            from: 'import { findSnippetMatch, Snippet } from "../shared/snippets";\n',
+            from:
+              'import { findSnippetMatch } from "../snippets";\n' +
+              'import type { Snippet } from "../shared/snippet-schema";\n',
             to: "",
           },
           {
@@ -215,7 +225,9 @@ const MODULES = [
         file: "extension/src/sidepanel/index.ts",
         edits: [
           {
-            from: 'import { findSnippetMatch, Snippet } from "../shared/snippets";\n',
+            from:
+              'import { findSnippetMatch } from "../snippets";\n' +
+              'import type { Snippet } from "../shared/snippet-schema";\n',
             to: "",
           },
           {
@@ -260,67 +272,32 @@ const MODULES = [
           },
         ],
       },
-      {
-        file: "extension/src/shared/storage.ts",
-        edits: [
-          {
-            // The storage layer's snippet CRUD keeps its full surface with
-            // inert local validation — unrelated settings/dictionary code
-            // must compile unchanged.
-            from: [
-              "import {",
-              "  SNIPPET_LIMITS,",
-              "  Snippet,",
-              "  makeSnippetId,",
-              "  sanitizeSnippetInput,",
-              '} from "./snippets";',
-            ].join("\n"),
-            to: [
-              "// removal probe: snippets module removed — the storage layer keeps its",
-              "// CRUD surface with inert local validation so unrelated settings/",
-              "// dictionary code compiles unchanged.",
-              "type Snippet = {",
-              "  id: string;",
-              "  shortcut: string;",
-              "  content: string;",
-              "  label: string;",
-              "  createdAt: number;",
-              "};",
-              "const SNIPPET_LIMITS = {",
-              "  maxCount: 100,",
-              "  maxShortcutLen: 32,",
-              "  maxContentLen: 5000,",
-              "  maxLabelLen: 100,",
-              "} as const;",
-              "const makeSnippetId = (): string => `snip-${Date.now().toString(36)}`;",
-              "const sanitizeSnippetInput = (",
-              "  raw: { shortcut: unknown; content: unknown; label?: unknown },",
-              "): Pick<Snippet, \"shortcut\" | \"content\" | \"label\"> | null => {",
-              "  if (typeof raw.shortcut !== \"string\" || !raw.shortcut.trim()) return null;",
-              "  if (typeof raw.content !== \"string\" || !raw.content.trim()) return null;",
-              "  return {",
-              "    shortcut: raw.shortcut.trim().toLowerCase(),",
-              "    content: raw.content.slice(0, SNIPPET_LIMITS.maxContentLen),",
-              "    label: typeof raw.label === \"string\" ? raw.label.slice(0, SNIPPET_LIMITS.maxLabelLen) : \"\",",
-              "  };",
-              "};",
-            ].join("\n"),
-          },
-        ],
-      },
+      // NOTE (v1.11.1 refactor): storage.ts is no longer a declared
+      // consumer. The snippet data schema (types, limits, sanitization,
+      // id generation) lives in the foundation (shared/snippet-schema.ts)
+      // and is NOT part of the removable module, so storage's snippet CRUD
+      // keeps full validation with zero edits — the module boundary is
+      // now clean in the removal direction too.
     ],
   },
   {
     key: "humanize",
-    description: "natural-cadence humanizer (added v1.10.2) — consumed by shared/rewrite.ts (both rewrite paths) + shared/prompts.ts (prompt block) + settings module (toggle/strength)",
-    module: "extension/src/shared/humanize.ts",
+    description:
+      "natural-cadence humanizer (added v1.10.2; promoted from shared/ to " +
+      "its own module directory in v1.11.1) — consumed by " +
+      "background/rewrite.ts (both rewrite paths + prompt-block composition) " +
+      "+ docs surface (Humanize panel) + settings module (toggle/strength). " +
+      "The shared prompt builder no longer imports the module (dependency " +
+      "inversion, v1.11.1): it receives a pre-rendered humanizeBlock from " +
+      "its caller, so prompts.ts needs ZERO edits when this module is removed",
+    module: "extension/src/humanize",
     test: "tests/humanize.test.ts",
     // Feature-owned tests beyond the primary file: the mocked-pipeline
     // suite asserts humanized output through rewrite.ts, and the options
     // suite asserts the toggle's presence — both must vanish with the
     // feature or the remaining suite would fail by design.
     extraTests: ["tests/rewrite-humanize.test.ts", "tests/options-humanize.test.ts"],
-    stalePattern: "humanizeText|buildHumanizePromptBlock|seedForText|shared/humanize|enableHumanize|humanizeStrength|HumanizeStrength",
+    stalePattern: "humanizeText|buildHumanizePromptBlock|seedForText|\\.\\./humanize|enableHumanize|humanizeStrength|HumanizeStrength",
     note:
       "the enableHumanize/humanizeStrength settings are owned by the " +
       "settings module and are intentionally inert after this probe (the " +
@@ -329,7 +306,7 @@ const MODULES = [
       "(docs/HUMANIZE-PLAN.md) intentionally survive the removal.",
     consumers: [
       {
-        file: "extension/src/shared/rewrite.ts",
+        file: "extension/src/background/rewrite.ts",
         edits: [
           {
             from: [
@@ -343,7 +320,7 @@ const MODULES = [
             to: 'import { NativeResponse, RewriteOperation, ToneMode } from "../shared/types";',
           },
           {
-            from: 'import { humanizeText, seedForText } from "../shared/humanize";\n',
+            from: 'import { buildHumanizePromptBlock, humanizeText, seedForText } from "../humanize";\n',
             to: "",
           },
           {
@@ -353,6 +330,11 @@ const MODULES = [
               " * operations (never applied to the document) bypass it, as does a",
               " * disabled setting. The seed is derived from the rewritten text so the",
               " * transformation is deterministic per result (docs/HUMANIZE-PLAN.md).",
+              " *",
+              " * This is also where the humanize prompt block is composed (dependency",
+              " * inversion): the background — the humanize module's consumer — renders",
+              " * the block and hands it to the feature-agnostic prompt builder, instead",
+              " * of the shared prompt layer importing the module.",
               " */",
               "function maybeHumanize(",
               "  outcome: RewriteOutcome,",
@@ -370,6 +352,23 @@ const MODULES = [
               "  return { ...outcome, rewritten: res.text };",
               "}",
               "",
+              "/**",
+              " * Render the humanize prompt block for an operation, honoring the",
+              " * enableHumanize setting and the analysis-operation exclusion. Returns",
+              " * undefined when no block should be sent. Composed here (the humanize",
+              " * module's declared consumer) so the shared prompt builder stays",
+              " * feature-agnostic.",
+              " */",
+              "function humanizeBlockFor(",
+              "  settings: Awaited<ReturnType<typeof getSettings>>,",
+              "  operation: RewriteOperation,",
+              "): string | undefined {",
+              "  if (!settings.enableHumanize || ANALYSIS_OPERATIONS.has(operation)) {",
+              "    return undefined;",
+              "  }",
+              "  return buildHumanizePromptBlock();",
+              "}",
+              "",
               "",
             ].join("\n"),
             to: "",
@@ -378,10 +377,14 @@ const MODULES = [
             from: [
               "  const prompt =",
               '    operation === "custom"',
-              "      ? buildRewritePrompt({ operation, customInstruction, humanize: settings.enableHumanize })",
+              "      ? buildRewritePrompt({",
+              "          operation,",
+              "          customInstruction,",
+              "          humanizeBlock: humanizeBlockFor(settings, operation),",
+              "        })",
               "      : buildRewritePrompt({",
               "          operation,",
-              "          humanize: settings.enableHumanize && !ANALYSIS_OPERATIONS.has(operation),",
+              "          humanizeBlock: humanizeBlockFor(settings, operation),",
               "        });",
             ].join("\n"),
             to: [
@@ -396,7 +399,12 @@ const MODULES = [
             to: "  return parseRewriteResponse(data.raw);",
           },
           {
-            from: "  const prompt = buildTonePrompt({ tone, humanize: settings.enableHumanize });",
+            from: [
+              "  const prompt = buildTonePrompt({",
+              "    tone,",
+              "    humanizeBlock: settings.enableHumanize ? buildHumanizePromptBlock() : undefined,",
+              "  });",
+            ].join("\n"),
             to: "  const prompt = buildTonePrompt({ tone });",
           },
           {
@@ -405,57 +413,12 @@ const MODULES = [
           },
         ],
       },
-      {
-        file: "extension/src/shared/prompts.ts",
-        edits: [
-          {
-            from: 'import { buildHumanizePromptBlock } from "./humanize";\n',
-            to: "",
-          },
-          {
-            from: [
-              "  /** Include the natural-cadence block (docs/HUMANIZE-PLAN.md §1.4).",
-              "   *  Only for operations whose output the user can Apply — analysis",
-              "   *  operations never rewrite, so the block is meaningless there. */",
-              "  humanize?: boolean;",
-            ].join("\n"),
-            to: "",
-          },
-          {
-            from: [
-              "  const humanizeBlock =",
-              "    opts.humanize && !ANALYSIS_OPERATIONS.has(opts.operation)",
-              "      ? `\\n\\n${buildHumanizePromptBlock()}`",
-              '      : "";',
-            ].join("\n"),
-            to: "",
-          },
-          {
-            from: "${opDescriptions[opts.operation]}${customBlock}${analysisBlock}${humanizeBlock}",
-            to: "${opDescriptions[opts.operation]}${customBlock}${analysisBlock}",
-          },
-          {
-            from: [
-              "export function buildTonePrompt(opts: {",
-              "  tone: ToneMode;",
-              '  /** Include the natural-cadence block (docs/HUMANIZE-PLAN.md §1.4). */',
-              "  humanize?: boolean;",
-              "}): {",
-            ].join("\n"),
-            to: [
-              "export function buildTonePrompt(opts: { tone: ToneMode }): {",
-            ].join("\n"),
-          },
-          {
-            from: [
-              "${toneDescriptions[opts.tone]}${",
-              "      opts.humanize ? `\\n\\n${buildHumanizePromptBlock()}` : \"\"",
-              "    }",
-            ].join("\n"),
-            to: "${toneDescriptions[opts.tone]}",
-          },
-        ],
-      },
+      // NOTE (v1.11.1 refactor): shared/prompts.ts is no longer a declared
+      // consumer. Dependency inversion moved the humanize prompt block's
+      // composition into the caller (background/rewrite.ts): the prompt
+      // builder now accepts an optional pre-rendered `humanizeBlock` string
+      // and has zero knowledge of the module. Removing the humanize module
+      // requires no prompts.ts edits at all — the boundary is clean.
       {
         file: "extension/src/shared/types.ts",
         edits: [
@@ -463,7 +426,7 @@ const MODULES = [
             from: [
               "/**",
               " * Natural-cadence humanizer strength (owned by the settings vocabulary;",
-              " * consumed by shared/humanize.ts — see docs/HUMANIZE-PLAN.md).",
+              " * consumed by the humanize module — see docs/HUMANIZE-PLAN.md).",
               " */",
               'export type HumanizeStrength = "light" | "balanced" | "strong";',
               "",
@@ -562,7 +525,7 @@ const MODULES = [
         file: "extension/src/docs/index.ts",
         edits: [
           {
-            from: 'import { humanizeText, seedForText } from "../shared/humanize";\n',
+            from: 'import { humanizeText, seedForText } from "../humanize";\n',
             to: "",
           },
           {
@@ -605,24 +568,25 @@ const MODULES = [
   {
     key: "docs",
     description:
-      "Docs workspace persistence + portable formats (added v1.11.0) — " +
-      "shared/docs-html.ts (sanitizer, text/markdown/html/docx exporters) + " +
-      "shared/docs-store.ts (CRUD + version history) + the docs app surface",
-    module: "extension/src/shared/docs-store.ts",
+      "Docs workspace + portable formats (added v1.11.0; consolidated " +
+      "into ONE module directory by the v1.11.1 refactor) — " +
+      "extension/src/docs owns docs-store.ts (CRUD + version history), " +
+      "docs-html.ts (sanitizer, text/markdown/html/docx exporters), " +
+      "signal.ts (AI-likeness), index.ts (app surface) + docs.css",
+    module: "extension/src/docs",
     test: "tests/docs-store.test.ts",
-    extraModules: ["extension/src/shared/docs-html.ts"],
     extraTests: ["tests/docs-html.test.ts", "tests/docs-signal.test.ts"],
-    // Feature-owned surface beyond the shared modules: the full-page app,
-    // its page, and its CSS live under src/docs and must vanish with the
-    // feature (deleted here, NOT excised — it is the feature itself).
-    extraFiles: ["extension/src/docs", "extension/docs.html"],
+    // Feature-owned surface beyond the module directory: the docs page
+    // entry itself (must vanish with the feature; NOT excised — it IS
+    // the feature).
+    extraFiles: ["extension/docs.html"],
     stalePattern:
-      "sanitizeDocHtml|docHtmlToText|docHtmlToMarkdown|wrapStandaloneHtml|buildDocx|parseDocBlocks|markdownToDocHtml|computeAiLikeness|shared/docs-html|shared/docs-store|docs\\.html|listVersions|snapshotDoc|restoreVersion|importDoc\\(|makeDocId|docs:last",
+      "sanitizeDocHtml|docHtmlToText|docHtmlToMarkdown|wrapStandaloneHtml|buildDocx|parseDocBlocks|markdownToDocHtml|computeAiLikeness|docs-html|docs-store|docs\\.html|listVersions|snapshotDoc|restoreVersion|importDoc\\(|makeDocId|docs:last",
     note:
-      "signal.ts lives under src/docs (feature-owned, deleted with the " +
-      "surface); popup entry + vite input are excised via the declared " +
-      "consumers below. The plan doc (docs/DOCS-PLAN.md) intentionally " +
-      "survives the removal.",
+      "everything under extension/src/docs is feature-owned and deleted " +
+      "with the module; the popup entry + vite input are excised via the " +
+      "declared consumers below. The plan doc (docs/DOCS-PLAN.md) " +
+      "intentionally survives the removal.",
     consumers: [
       {
         file: "extension/vite.config.ts",
@@ -698,11 +662,13 @@ async function probeModule(mod, results) {
     run(`git worktree add --detach "${wt}" HEAD`, REPO);
     step("disposable worktree created", true, wt);
 
-    // 1. Delete the module and its module-owned tests.
-    fs.rmSync(path.join(wt, mod.module));
-    fs.rmSync(path.join(wt, mod.test));
+    // 1. Delete the module and its module-owned tests. A module may be
+    // declared as a file or (since the v1.11.1 architecture refactor) a
+    // directory, so removal is always recursive.
+    fs.rmSync(path.join(wt, mod.module), { recursive: true, force: true });
+    fs.rmSync(path.join(wt, mod.test), { recursive: true, force: true });
     for (const extra of mod.extraModules ?? []) {
-      fs.rmSync(path.join(wt, extra));
+      fs.rmSync(path.join(wt, extra), { recursive: true, force: true });
     }
     for (const extra of mod.extraTests ?? []) {
       fs.rmSync(path.join(wt, extra));

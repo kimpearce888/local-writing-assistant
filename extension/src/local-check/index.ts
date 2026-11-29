@@ -8,7 +8,7 @@
  *  2. FULL functionality offline: when the native host or LM Studio is
  *     unreachable, the UI still shows real suggestions instead of an error.
  *
- * Design constraints (mirrors shared/snippets.ts):
+ * Design constraints (mirrors shared/snippet-schema.ts):
  *  - NO chrome.* APIs, NO DOM, NO network. Pure text-in → Issue[] out.
  *  - HIGH PRECISION ONLY: every rule must be right (nearly) always.
  *    Context-dependent calls (its/it's, your/you're, then/than, affect/
@@ -22,7 +22,7 @@
  * punctuation). The enableLocalChecks gate is applied by callers.
  */
 
-import { Issue } from "./types";
+import { Issue } from "../shared/types";
 
 export interface LocalCheckCategories {
   spelling: boolean;

@@ -1,66 +1,19 @@
 /**
- * Unit tests for the snippets (text expansion) module — the pure
- * matcher, shortcut normalization, and input sanitization that
- * storage + content script + side panel all rely on.
+ * Unit tests for the snippets (text expansion) MODULE — the pure matcher
+ * (`src/snippets/`) that the content script and side panel rely on.
+ *
+ * The snippet data schema (types, limits, sanitization, id generation)
+ * is foundation code and has its own suite: tests/snippet-schema.test.ts.
+ * This split mirrors the module split — see MODULE_MAP.md.
  */
 
 import { describe, expect, it } from "vitest";
-import {
-  SNIPPET_LIMITS,
-  Snippet,
-  findSnippetMatch,
-  makeSnippetId,
-  normalizeShortcut,
-  sanitizeSnippetInput,
-} from "../extension/src/shared/snippets";
+import { findSnippetMatch } from "../extension/src/snippets";
+import type { Snippet } from "../extension/src/shared/snippet-schema";
 
 function snip(shortcut: string, content = `EXPANDED-${shortcut}`, label = ""): Snippet {
   return { id: `id-${shortcut}`, shortcut, content, label, createdAt: 0 };
 }
-
-describe("normalizeShortcut", () => {
-  it("trims, lowercases, and strips all whitespace", () => {
-    expect(normalizeShortcut("  SIG ")).toBe("sig");
-    expect(normalizeShortcut("my\t key")).toBe("mykey");
-  });
-
-  it("rejects non-strings and empty results", () => {
-    expect(normalizeShortcut(42)).toBe("");
-    expect(normalizeShortcut(null)).toBe("");
-    expect(normalizeShortcut("   ")).toBe("");
-  });
-
-  it("caps length to the limit", () => {
-    const long = "a".repeat(50);
-    expect(normalizeShortcut(long).length).toBe(SNIPPET_LIMITS.maxShortcutLen);
-  });
-});
-
-describe("sanitizeSnippetInput", () => {
-  it("accepts a valid pair and normalizes the shortcut", () => {
-    const out = sanitizeSnippetInput({ shortcut: " Sig ", content: "Best regards,\nKim" });
-    expect(out).not.toBeNull();
-    expect(out?.shortcut).toBe("sig");
-    expect(out?.content).toBe("Best regards,\nKim");
-    expect(out?.label).toBe("");
-  });
-
-  it("rejects empty shortcut, non-string content, and blank content", () => {
-    expect(sanitizeSnippetInput({ shortcut: "", content: "x" })).toBeNull();
-    expect(sanitizeSnippetInput({ shortcut: "sig", content: 123 })).toBeNull();
-    expect(sanitizeSnippetInput({ shortcut: "sig", content: "   " })).toBeNull();
-  });
-
-  it("trims the label and caps content length", () => {
-    const out = sanitizeSnippetInput({
-      shortcut: "sig",
-      content: "x".repeat(SNIPPET_LIMITS.maxContentLen + 500),
-      label: "  my label  ",
-    });
-    expect(out?.content.length).toBe(SNIPPET_LIMITS.maxContentLen);
-    expect(out?.label).toBe("my label");
-  });
-});
 
 describe("findSnippetMatch", () => {
   const snippets = [snip("sig", "SIGNATURE"), snip("sig2", "SIGNATURE-TWO"), snip("addr", "ADDRESS")];
@@ -123,14 +76,5 @@ describe("findSnippetMatch", () => {
     expect(findSnippetMatch("hello ;sig", snippets, undefined as unknown as string)?.snippet.content).toBe(
       "SIGNATURE",
     );
-  });
-});
-
-describe("makeSnippetId", () => {
-  it("produces unique, prefixed ids", () => {
-    const a = makeSnippetId();
-    const b = makeSnippetId();
-    expect(a).not.toBe(b);
-    expect(a.startsWith("snip-")).toBe(true);
   });
 });

@@ -44,8 +44,8 @@ import {
   setPendingSnippet,
   validateSettings,
 } from "../shared/storage";
-import { sendNative } from "../shared/native-bridge";
-import { runRewrite, runToneTransform } from "../shared/rewrite";
+import { sendNative } from "./native-bridge";
+import { runRewrite, runToneTransform } from "./rewrite";
 import { buildGrammarPrompt, buildSynonymsPrompt } from "../shared/prompts";
 import {
   parseGrammarResponse,
@@ -53,7 +53,7 @@ import {
 } from "../shared/ai-validation";
 import { detectTone } from "../shared/tone";
 import { truncateToUtf8Bytes } from "../shared/text-utils";
-import { localCheck, mergeIssues } from "../shared/local-check";
+import { localCheck, mergeIssues } from "../local-check";
 
 const SIDE_PANEL_TAB_KEY = "sidePanelTabId";
 const SUGGESTION_COUNT_PREFIX = "suggestionCount:";

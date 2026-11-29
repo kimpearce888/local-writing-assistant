@@ -43,7 +43,8 @@ import { computeScoreBreakdown, scoreBand } from "../shared/score";
 import { toneEmoji } from "../shared/tone";
 import { createPerKeyDebouncer } from "../shared/debounce";
 import { addWordToDictionary, getSettings, getSnippets, ignoreWord } from "../shared/storage";
-import { findSnippetMatch, Snippet } from "../shared/snippets";
+import { findSnippetMatch } from "../snippets";
+import type { Snippet } from "../shared/snippet-schema";
 
 const $ = (id: string) => document.getElementById(id) as HTMLElement | null;
 

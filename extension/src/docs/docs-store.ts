@@ -22,7 +22,7 @@ import {
   docHtmlToText,
   sanitizeDocHtml,
 } from "./docs-html";
-import { computeTextStats } from "./analysis";
+import { computeTextStats } from "../shared/analysis";
 
 export const DOC_LIMITS = {
   maxDocs: 50,
