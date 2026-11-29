@@ -57,8 +57,8 @@ CI ran the same matrix on the release commit (GitHub Actions, green).
 
 | Artifact | Size (bytes) | SHA-256 |
 | --- | --- | --- |
-| `Local-Writing-Assistant-Windows.zip` | 2,763,343 | `d26f94da2374823f35894d162781437e3a8700d8e349b9577cf259dc6c950c24` |
-| `Local-Writing-Assistant-Linux.zip` | 2,717,984 | `ddac5c86d4c5dce14f4e27e73f3b7bb177666585ae95a7ae5c822933343fd690` |
+| `Local-Writing-Assistant-Windows.zip` | 2,587,601 | `b3f85035526a96dc814be6b2d77e2497bd34d60916c887e836e1469bcfd63ee8` |
+| `Local-Writing-Assistant-Linux.zip` | 2,534,144 | `e5f83bc7ca5879a5e69eb70eac79abc504cf147ac6643f32a52058c81c887856` |
 | `Local-Writing-Assistant-extension-1.11.2-cws.zip` | 101,105 | `da79491e538aaabbf118c4b4175117fc6c8ce98b6a3b81b857b3d32fdfe5befc` |
 
 Package spot-checks: `extension/manifest.json` inside both platform ZIPs
@@ -68,6 +68,18 @@ and the CWS ZIP reads `"version": "1.11.2"` (MV3); Windows ZIP carries
 ZIP of `extension/dist/` (same shape as v1.11.1 — for Chrome Web Store
 upload; the CRX wrapper requires the developer's own key and stays out of
 distribution).
+
+**Build provenance (important for reproducibility):** the platform ZIPs
+published on the release are built by the `release.yml` workflow from the
+tagged commit (Go 1.23 on ubuntu-latest) — those sizes/hashes are what
+`SHA256SUMS.txt` describes, verified end-to-end by downloading from
+`releases/latest/download/` and running `sha256sum -c`. Local builds on
+this dev box (Go 1.25.5) produce functionally identical packages with
+different binary bytes (compiler version), so their hashes differ from
+the published ones; the workflow build is canonical. The end-to-end user
+verification passed AFTER the SHA256SUMS.txt asset was replaced with the
+canonical sums (the first upload described the local builds and would
+have failed `sha256sum -c` for users — caught and fixed the same hour).
 
 ## 3. Surfaces synced
 

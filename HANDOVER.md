@@ -305,7 +305,17 @@ PASS, cross-compile (PE32+ 6,154,240 B + ELF 6,013,112 B), production build
 present), SHA256SUMS.txt published, GitHub release v1.11.2 attached.
 One-stop record: `docs/RELEASE-1.11.2.md`. Surfaces synced: CHANGELOG,
 README, site (JSON-LD softwareVersion, eyebrow, footer, download size
-labels 2.5 → 2.6 MB), llms.txt, gallery mirror.
+labels), llms.txt, gallery mirror.
+
+Release-pipeline lesson (v1.11.2): pushing the tag fires `release.yml`,
+which builds the platform ZIPs from the tagged commit and REPLACES
+same-named release assets (softprops/action-gh-release). The manually
+pre-uploaded SHA256SUMS.txt described the local Go 1.25.5 builds and
+would have failed `sha256sum -c` for users against the canonical CI
+(Go 1.23) ZIPs — caught by the end-to-end download verification, fixed
+by replacing the asset with sums of the served bytes. Rule: on tag
+releases, compute SHA256SUMS.txt from the WORKFLOW-built artifacts (wait
+for the run), never from local builds.
 ## 6. Ground rules used in this session (keep them)
 
 1. Find issues by *using* the product like a human, not just reading code.
