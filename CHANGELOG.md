@@ -4,6 +4,63 @@ All notable changes to Local Writing Assistant are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## v1.11.0 — LWD Docs: a full-page writing workspace
+
+A Grammarly Docs-style workspace inside the extension (`docs.html`, opened
+from the popup's new **Open Docs** button) — deliberately NOT a blind copy:
+no account, no cloud, no paywall, no upsell panel. Design + research in
+`docs/DOCS-PLAN.md`.
+
+**Document workspace**
+
+- Multi-document sidebar: create, rename (title field), delete (with
+  confirm), search, last-opened restore; storage caps enforced
+  (50 documents, oldest fully pruned past the cap)
+- Rich-text editor: bold/italic/underline, H1–H3, bulleted + numbered
+  lists, quote, links (http(s)/mailto only), clear formatting; live word
+  count + reading time; debounced autosave with a Saved chip
+- Import `.txt` / `.md` / `.html` (sanitized); export **Markdown, plain
+  text, standalone HTML and real `.docx`** — the DOCX writer is a
+  dependency-free stored-zip OOXML implementation verified byte-level in
+  unit tests and downloaded as a real file in E2E
+- Print (document-only print stylesheet); version history — up to 25
+  snapshots per document, taken on Ctrl+S, before restores/AI applies/
+  humanize passes, restorable in one click (the current state is
+  snapshotted first so a restore is always reversible)
+
+**Three assist panels**
+
+- **Review** — the same local performance dashboard as everywhere else
+  (Overall + Correctness/Clarity/Engagement/Delivery), zero-latency local
+  rule suggestions while typing, and an on-demand **Check with AI** over
+  the document through the same SW pipeline the side panel uses; every
+  card's replacement is editable before Apply
+- **AI Assist** — selection-aware rewrite/write/evaluate actions (improve,
+  clearer, shorten, fix mistakes, paraphrase, continue, TL;DR,
+  bullets→prose, gaps, ideas, main point) plus a custom instruction; every
+  applyable result passes the natural-cadence humanizer; results land in
+  an editable card (Insert at caret / Replace scope / Copy / Discard)
+- **Humanize** — an honest replacement for the paywalled "AI & plagiarism"
+  panel: a transparent local **AI-likeness signal** (sentence-length
+  uniformity, boilerplate connectives, LLM-favorite phrases, hedging —
+  each reading ships its raw numbers), a one-click offline natural-cadence
+  pass, humanizer-strength control, and a plain-language note on why
+  web-scale plagiarism checking (a cloud index) and detector verdicts
+  (documented bias) are refused rather than faked
+
+**Engineering**
+
+- New leaf modules `shared/docs-store.ts` (CRUD + versions over
+  chrome.storage.local, every read re-validated, every write capped) and
+  `shared/docs-html.ts` (pure sanitizer + exporters); both registered in
+  the removal probe (`npm run test:removal`, now 4 modules) with a probe
+  extension for feature-owned app surfaces (`extraModules`/`extraFiles`)
+- 39 new unit tests (sanitizer fail-closed suite, DOCX zip/CRC byte
+  verification, store caps + version math, signal meter), 292 total
+- 9 new real-Chrome E2E scenarios for Docs (edit/format/persist, local +
+  mock-AI cards, rewrite apply, history restore, .docx download bytes,
+  multi-doc sidebar, responsive panel), 22 total E2E
+
 ## Unreleased — full human-pass re-verification (5 real bugs fixed)
 
 A second exhaustive "use it like a human" campaign over every surface —

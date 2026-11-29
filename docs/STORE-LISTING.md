@@ -33,6 +33,11 @@ How it works:
   the offline rules with your local AI model.
 - Manage snippets in the options page and reuse them anywhere with
   Alt+Shift+O; snippets can be exported and imported as JSON.
+- Write full documents in **LWD Docs** (popup → Open Docs): a private,
+  full-page writing workspace with a multi-document sidebar, autosave and
+  restorable version history. Import .txt/.md/.html, export Markdown,
+  HTML or .docx, print, and use the Review / AI Assist / Humanize panels —
+  all computed locally, with documents stored only on your machine.
 
 Privacy by design:
 - No cloud. No account. No analytics. No remote code.
@@ -40,7 +45,9 @@ Privacy by design:
   talks only to the language model you installed (LM Studio, Ollama or any
   OpenAI-compatible local server).
 - Your text never leaves your computer. If the model is offline, the
-  offline rule engine still works.
+  offline rule engine still works. Documents you create in LWD Docs are
+  stored only in your browser's local storage and can be exported or
+  deleted permanently at any time.
 
 Getting started: install the extension ZIP for your platform from the
 project README, run its installer to register the local helper, and point

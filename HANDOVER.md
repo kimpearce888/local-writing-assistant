@@ -9,19 +9,25 @@ The repo is a **Chrome MV3 extension + Go native-messaging host** that sends sel
 text to a local LM Studio (or Ollama) endpoint for rewrite/continue/explain/summarize.
 The original code was mostly *offered but never built or broken*: every feature had at
 least one real bug. All of them were found by end-to-end human-style testing, fixed,
-unit-tested, and verified in a real browser. Current state (v1.10.1):
+unit-tested, and verified in a real browser. Current state (v1.11.0):
 
 - feature-complete writing surface (inline checks, side panel with
   Check/Insights/Rewrite/Write/Evaluate tabs, snippets with export/import,
   offline fast-check rule engine, pause/resume, sensitive-field protection);
+- **LWD Docs** (v1.11.0) — a full-page local document workspace opened from
+  the popup (multi-document sidebar, rich-text editor, autosave, 25-slot
+  version history, .txt/.md/.html import, .md/.txt/.html/.docx export,
+  print, Review + AI Assist + Humanize panels — see `docs/DOCS-PLAN.md`);
 - **24/24 human-like E2E scenarios PASSED against a REAL LLM** (real Chromium,
   real X11 input for native context menus, real native-messaging host,
   LM Studio-compatible shim backed by a live model) — harness in `test-lab/`,
   screenshots + AI call logs in `test-evidence/`, report in
   `test-evidence/E2E-REPORT.md`;
-- GAADS-audited twice (v1.8/v1.9 additions, then v1.10.x additions) with a
-  new executable removability probe (`npm run test:removal`, 7/7 PASS);
-- 208 unit tests green, CI enforces typecheck/tests/audits/e2e on every push.
+- GAADS-audited (v1.8/v1.9/v1.10.x additions, then the v1.11.0 Docs feature)
+  with an executable removability probe (`npm run test:removal`, now 4
+  modules — local-check, snippets, humanize, docs);
+- 292 unit tests + 22 Playwright E2E (9 of them for Docs) green; CI enforces
+  typecheck/tests/audits/e2e on every push.
 
 The tree is clean, and the work is committed and pushed to GitHub (`main`).
 

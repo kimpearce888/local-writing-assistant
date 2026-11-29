@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Docs — Local Writing Assistant</title>
+  <link rel="stylesheet" href="src/docs/docs.css" />
+</head>
+<body data-theme="auto">
+  <div class="docs-app">
+    <aside class="docs-sidebar" aria-label="Documents">
+      <div class="sidebar-header">
+        <div class="brand">LWD <span>Docs</span></div>
+        <button id="newDocBtn" type="button" class="primary">+ New document</button>
+        <button id="importBtn" type="button">Upload file (.txt, .md, .html)</button>
+        <input type="file" id="importFile" accept=".txt,.md,.markdown,.html,.htm" hidden />
+        <input type="search" id="docSearch" placeholder="Search documents"
+          aria-label="Search documents" />
+      </div>
+      <ul id="docList" class="doc-list" aria-label="Your documents"></ul>
+      <div class="sidebar-footer">
+        <span id="storageInfo">Local storage · private</span>
+        <button id="openSettingsBtn" type="button" class="subtle">Extension settings</button>
+      </div>
+    </aside>
+
+    <main class="docs-main">
+      <div class="doc-toolbar">
+        <div class="print-title" id="printTitle"></div>
+        <input type="text" id="docTitle" placeholder="Untitled document"
+          aria-label="Document title" autocomplete="off" />
+        <div class="toolbar-row" role="toolbar" aria-label="Formatting">
+          <button type="button" class="tool-btn" data-cmd="bold" title="Bold (Ctrl+B)" aria-label="Bold"><b>B</b></button>
+          <button type="button" class="tool-btn" data-cmd="italic" title="Italic (Ctrl+I)" aria-label="Italic"><i>I</i></button>
+          <button type="button" class="tool-btn" data-cmd="underline" title="Underline (Ctrl+U)" aria-label="Underline"><u>U</u></button>
+          <span class="sep" aria-hidden="true"></span>
+          <button type="button" class="tool-btn" data-block="h1" title="Heading 1" aria-label="Heading 1">H1</button>
+          <button type="button" class="tool-btn" data-block="h2" title="Heading 2" aria-label="Heading 2">H2</button>
+          <button type="button" class="tool-btn" data-block="h3" title="Heading 3" aria-label="Heading 3">H3</button>
+          <span class="sep" aria-hidden="true"></span>
+          <button type="button" class="tool-btn" data-cmd="insertUnorderedList" title="Bulleted list" aria-label="Bulleted list">&#8226; &#8801;</button>
+          <button type="button" class="tool-btn" data-cmd="insertOrderedList" title="Numbered list" aria-label="Numbered list">1. &#8801;</button>
+          <button type="button" class="tool-btn" data-block="blockquote" title="Quote" aria-label="Quote">&#10077;</button>
+          <span class="sep" aria-hidden="true"></span>
+          <button type="button" class="tool-btn" id="linkBtn" title="Add link (Ctrl+K)" aria-label="Add link">&#128279;</button>
+          <button type="button" class="tool-btn" data-cmd="removeFormat" title="Clear formatting" aria-label="Clear formatting">&#10005;</button>
+          <span class="tool-spacer"></span>
+          <div class="menu-wrap">
+            <button type="button" class="tool-btn" id="exportBtn" aria-haspopup="true"
+              title="Download">&#8681; Download</button>
+            <div class="menu-pop" id="exportMenu" hidden>
+              <button type="button" data-format="md">Markdown (.md)</button>
+              <button type="button" data-format="txt">Plain text (.txt)</button>
+              <button type="button" data-format="html">HTML (.html)</button>
+              <button type="button" data-format="docx">Word (.docx)</button>
+            </div>
+          </div>
+          <button type="button" class="tool-btn" id="printBtn" title="Print (Ctrl+P)">&#128424; Print</button>
+          <button type="button" class="tool-btn" id="historyBtn" title="Version history">&#128374; History</button>
+        </div>
+      </div>
+      <div class="editor-wrap" id="editorWrap">
+        <div id="editor" contenteditable="true" spellcheck="true" role="textbox"
+          aria-multiline="true" aria-label="Document body"
+          data-placeholder="Start writing, or paste your text. Everything stays on this device."></div>
+      </div>
+      <div class="doc-status">
+        <span id="saveState" class="chip">Ready</span>
+        <span id="docWords">0 words</span>
+        <span aria-hidden="true">·</span>
+        <span id="readTime">0 min read</span>
+        <span class="spacer" style="flex:1"></span>
+        <button type="button" class="panel-fab" id="panelFab" aria-controls="docsPanel">Assist</button>
+      </div>
+    </main>
+
+    <aside class="docs-panel" id="docsPanel" aria-label="Writing assistance">
+      <nav class="panel-tabs" role="tablist" aria-label="Assist sections">
+        <button type="button" id="ptab-review" class="tab active" role="tab" aria-selected="true">Review</button>
+        <button type="button" id="ptab-ai" class="tab" role="tab" aria-selected="false">AI Assist</button>
+        <button type="button" id="ptab-humanize" class="tab" role="tab" aria-selected="false">Humanize</button>
+      </nav>
+
+      <section id="panel-review" class="panel-body" role="tabpanel" aria-label="Review">
+        <div class="row">
+          <button type="button" id="goalsBtn" aria-expanded="false">Goals</button>
+          <span class="spacer"></span>
+          <button type="button" id="aiCheckBtn" class="primary">Check with AI</button>
+        </div>
+        <div id="goalsPop" class="goals-pop" hidden>
+          <label>Dialect
+            <select id="goalDialect">
+              <option value="us">US English</option>
+              <option value="uk">UK English</option>
+              <option value="ca">Canadian</option>
+              <option value="au">Australian</option>
+            </select>
+          </label>
+          <label>Audience
+            <select id="goalAudience">
+              <option value="general">General</option>
+              <option value="knowledgeable">Knowledgeable</option>
+              <option value="expert">Expert</option>
+            </select>
+          </label>
+          <label>Formality
+            <select id="goalFormality">
+              <option value="informal">Informal</option>
+              <option value="neutral">Neutral</option>
+              <option value="formal">Formal</option>
+            </select>
+          </label>
+          <label>Domain
+            <select id="goalDomain">
+              <option value="general">General</option>
+              <option value="academic">Academic</option>
+              <option value="business">Business</option>
+              <option value="email">Email</option>
+              <option value="casual">Casual</option>
+              <option value="creative">Creative</option>
+            </select>
+          </label>
+          <p class="muted">Goals shape every AI check and rewrite in Docs.</p>
+        </div>
+        <div id="scoreDashboard" class="score-dashboard" aria-label="Performance score"></div>
+        <div class="row">
+          <h2 style="margin:0">Suggestions <span id="issueCount" class="chip">0</span></h2>
+          <span class="spacer"></span>
+          <span id="offlineChip" class="chip" hidden>Offline · local rules</span>
+        </div>
+        <ul id="issuesList" class="issues-list" aria-label="Suggestions"></ul>
+        <p id="issuesEmpty" class="muted">No suggestions yet. Local rules run as you type; “Check with AI” runs your own local model over the document.</p>
+      </section>
+
+      <section id="panel-ai" class="panel-body" role="tabpanel" aria-label="AI assist" hidden>
+        <div class="row">
+          <span id="aiScope" class="chip">Whole document</span>
+          <span class="spacer"></span>
+          <span id="aiBusy" class="chip" hidden>Working…</span>
+        </div>
+        <div id="aiError" class="error" hidden></div>
+        <div class="action-grid" id="aiActions" aria-label="AI actions">
+          <div class="cat-title">Rewrite</div>
+          <button type="button" class="action-btn" data-op="improve"><span class="action-icon">&#10024;</span>Improve it</button>
+          <button type="button" class="action-btn" data-op="clearer"><span class="action-icon">&#129517;</span>Make it clearer</button>
+          <button type="button" class="action-btn" data-op="shorter"><span class="action-icon">&#9986;&#65039;</span>Shorten it</button>
+          <button type="button" class="action-btn" data-op="fix-mistakes"><span class="action-icon">&#128295;</span>Fix any mistakes</button>
+          <button type="button" class="action-btn" data-op="paraphrase"><span class="action-icon">&#128260;</span>Paraphrase it</button>
+          <div class="cat-title">Write</div>
+          <button type="button" class="action-btn" data-op="continue"><span class="action-icon">&#9997;&#65039;</span>Continue writing</button>
+          <button type="button" class="action-btn" data-op="tldr"><span class="action-icon">&#128196;</span>Create a TL;DR</button>
+          <button type="button" class="action-btn" data-op="bullets-to-prose"><span class="action-icon">&#10145;&#65039;</span>Turn bullets to prose</button>
+          <div class="cat-title">Evaluate (analysis only)</div>
+          <button type="button" class="action-btn" data-op="gaps"><span class="action-icon">&#128269;</span>Identify any gaps</button>
+          <button type="button" class="action-btn" data-op="improvement-ideas"><span class="action-icon">&#128161;</span>Give me ideas for improvement</button>
+          <button type="button" class="action-btn" data-op="main-point"><span class="action-icon">&#127991;&#65039;</span>Pick out my main point</button>
+        </div>
+        <div>
+          <h2>Custom instruction</h2>
+          <div class="row">
+            <input type="text" id="customInstruction" placeholder="e.g. Turn this into a friendly announcement" aria-label="Custom instruction" />
+            <button type="button" id="runCustomBtn">Run</button>
+          </div>
+        </div>
+        <div id="aiResultHost"></div>
+      </section>
+
+      <section id="panel-humanize" class="panel-body" role="tabpanel" aria-label="Humanize" hidden>
+        <h2>AI-likeness signal</h2>
+        <div class="meter-big">
+          <span id="signalNum" class="meter-num">&mdash;</span>
+          <span class="muted">/ 100 heuristic signal<br />(higher = more machine-uniform)</span>
+        </div>
+        <div id="signalBars" class="score-dashboard"></div>
+        <button type="button" id="humanizeBtn" class="primary">Humanize selection / document</button>
+        <ul id="humanizeChanges" class="change-list" aria-label="Humanizer changes"></ul>
+        <div id="humanResultHost"></div>
+        <div class="offline-banner">
+          <strong>Why there is no plagiarism or “AI score” panel here:</strong>
+          web-scale plagiarism checking needs a cloud index of everything
+          ever published — sending your writing to one is the opposite of
+          what this extension promises. Detector verdicts are classifiers
+          with documented bias (they flag non-native writers heavily).
+          What you get instead is a transparent, local signal plus a
+          one-click natural-cadence pass that runs entirely offline.
+        </div>
+        <h2>Humanizer strength</h2>
+        <div class="row">
+          <select id="humanizeStrength" aria-label="Humanizer strength">
+            <option value="light">Light</option>
+            <option value="balanced">Balanced</option>
+            <option value="strong">Strong</option>
+          </select>
+          <span class="muted">Also applies to every rewrite result.</span>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <dialog id="historyDialog" aria-labelledby="historyTitle">
+    <div class="dialog-head">
+      <h2 id="historyTitle">Version history</h2>
+      <div class="row">
+        <button type="button" id="snapshotBtn">Snapshot now</button>
+        <button type="button" id="historyCloseBtn" aria-label="Close">&#10005;</button>
+      </div>
+    </div>
+    <div class="dialog-body">
+      <p class="muted">Snapshots are taken when you press Ctrl+S, before restores, AI inserts, and humanize passes — capped at 25 per document.</p>
+      <div id="versionList"></div>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="src/docs/index.ts"></script>
+</body>
+</html>

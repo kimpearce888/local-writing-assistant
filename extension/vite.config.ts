@@ -101,6 +101,7 @@ export default defineConfig(({ mode }) => {
           popup: resolve(import.meta.dirname, "popup.html"),
           sidepanel: resolve(import.meta.dirname, "sidepanel.html"),
           options: resolve(import.meta.dirname, "options.html"),
+          docs: resolve(import.meta.dirname, "docs.html"),
         },
         output: {
           entryFileNames: "[name].js",

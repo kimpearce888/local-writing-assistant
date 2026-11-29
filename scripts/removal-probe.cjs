@@ -539,6 +539,63 @@ const MODULES = [
       },
     ],
   },
+  {
+    key: "docs",
+    description:
+      "Docs workspace persistence + portable formats (added v1.11.0) — " +
+      "shared/docs-html.ts (sanitizer, text/markdown/html/docx exporters) + " +
+      "shared/docs-store.ts (CRUD + version history) + the docs app surface",
+    module: "extension/src/shared/docs-store.ts",
+    test: "tests/docs-store.test.ts",
+    extraModules: ["extension/src/shared/docs-html.ts"],
+    extraTests: ["tests/docs-html.test.ts", "tests/docs-signal.test.ts"],
+    // Feature-owned surface beyond the shared modules: the full-page app,
+    // its page, and its CSS live under src/docs and must vanish with the
+    // feature (deleted here, NOT excised — it is the feature itself).
+    extraFiles: ["extension/src/docs", "extension/docs.html"],
+    stalePattern:
+      "sanitizeDocHtml|docHtmlToText|docHtmlToMarkdown|wrapStandaloneHtml|buildDocx|parseDocBlocks|markdownToDocHtml|computeAiLikeness|shared/docs-html|shared/docs-store|docs\\.html|listVersions|snapshotDoc|restoreVersion|importDoc\\(|makeDocId|docs:last",
+    note:
+      "signal.ts lives under src/docs (feature-owned, deleted with the " +
+      "surface); popup entry + vite input are excised via the declared " +
+      "consumers below. The plan doc (docs/DOCS-PLAN.md) intentionally " +
+      "survives the removal.",
+    consumers: [
+      {
+        file: "extension/vite.config.ts",
+        edits: [
+          {
+            from: '          docs: resolve(import.meta.dirname, "docs.html"),\n',
+            to: "",
+          },
+        ],
+      },
+      {
+        file: "extension/popup.html",
+        edits: [
+          {
+            from: '      <button id="docsBtn" class="btn primary">Open Docs — write &amp; edit documents</button>\n',
+            to: "",
+          },
+        ],
+      },
+      {
+        file: "extension/src/popup/index.ts",
+        edits: [
+          {
+            from: [
+              '  ($("docsBtn") as HTMLElement).addEventListener("click", () => {',
+              '    chrome.tabs.create({ url: chrome.runtime.getURL("docs.html") });',
+              "    window.close();",
+              "  });",
+              "",
+            ].join("\n"),
+            to: "",
+          },
+        ],
+      },
+    ],
+  },
 ];
 
 function run(cmd, cwd) {
@@ -581,13 +638,19 @@ async function probeModule(mod, results) {
     // 1. Delete the module and its module-owned tests.
     fs.rmSync(path.join(wt, mod.module));
     fs.rmSync(path.join(wt, mod.test));
+    for (const extra of mod.extraModules ?? []) {
+      fs.rmSync(path.join(wt, extra));
+    }
     for (const extra of mod.extraTests ?? []) {
       fs.rmSync(path.join(wt, extra));
+    }
+    for (const extra of mod.extraFiles ?? []) {
+      fs.rmSync(path.join(wt, extra), { recursive: true, force: true });
     }
     step(
       "module + module-owned tests deleted",
       true,
-      [mod.test, ...(mod.extraTests ?? [])].join(", "),
+      [mod.module, mod.test, ...(mod.extraModules ?? []), ...(mod.extraTests ?? [])].join(", "),
     );
 
     // 2. Excise references — declared consumers ONLY.

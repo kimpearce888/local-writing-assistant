@@ -34,8 +34,11 @@ const FORBIDDEN = [
   { name: "AWS_ACCESS_KEY", regex: /AWS_ACCESS_KEY/g, exts: [".ts", ".tsx", ".js", ".jsx", ".go", ".ps1", ".bat", ".md"] },
 ];
 
-// innerHTML is allowed but must be paired with escapeHtml. Flag any
-// innerHTML assignment that doesn't have escapeHtml on the same line.
+// innerHTML is allowed but must be paired with escapeHtml (or
+// sanitizeDocHtml — the Docs workspace's allowlist document sanitizer,
+// same trust contract: the RHS is provably sanitized at the assignment
+// site, and that module re-sanitizes at the storage layer too). Flag any
+// innerHTML assignment that has neither on the same line.
 const INNERHTML_REGEX = /\.innerHTML\s*=\s*([^;]+)/g;
 
 let issues = 0;
@@ -93,8 +96,10 @@ function scan(file, ext) {
     while ((m = INNERHTML_REGEX.exec(text))) {
       const line = text.slice(0, m.index).split("\n").length;
       const rhs = m[1] ?? "";
-      // Allowed if escapeHtml is present on the RHS.
-      if (/escapeHtml/.test(rhs)) continue;
+      // Allowed if escapeHtml or the Docs allowlist sanitizer
+      // (sanitizeDocHtml) is present on the RHS — both guarantee the
+      // assigned value was sanitized at the assignment site.
+      if (/escapeHtml|sanitizeDocHtml/.test(rhs)) continue;
       // Allowed if it's a constant empty string (clearing).
       if (/^\s*['"]\s*['"]\s*$/.test(rhs)) continue;
       console.log(

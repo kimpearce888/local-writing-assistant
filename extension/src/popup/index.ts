@@ -127,6 +127,10 @@ function hookActions(): void {
       // sidePanel API unavailable (old Chromium) — leave the popup open.
     }
   });
+  ($("docsBtn") as HTMLElement).addEventListener("click", () => {
+    chrome.tabs.create({ url: chrome.runtime.getURL("docs.html") });
+    window.close();
+  });
   ($("diagBtn") as HTMLElement).addEventListener("click", () => {
     chrome.tabs.create({ url: chrome.runtime.getURL("options.html#diagnostics") });
   });

@@ -114,6 +114,11 @@ function scan(file) {
     // http://www.google.com/update2/response namespace.
     if (file.endsWith(".xml") && host.includes("google.com/update2")) continue;
     if (file.endsWith(".xml") && host === "www.google.com") continue;
+    // OOXML namespace URIs (ECMA-376) are XML IDENTIFIERS, not network
+    // calls — every OOXML producer must emit them verbatim in
+    // document.xml/[Content_Types].xml/_rels. They are never fetched.
+    if (host.includes("openxmlformats.org")) continue;
+    if (host.includes("schemas.microsoft.com")) continue;
     // Go test files are rejection fixtures: security_test.go enumerates
     // malicious URLs (decimal/hex/octal IP encodings, zone ids, lookalike
     // hosts) precisely because they MUST be rejected at runtime. None of

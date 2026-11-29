@@ -28,6 +28,7 @@ Cloud-AI writing assistants have three problems: **privacy** (your draft cover l
 ## What it does
 
 * **Real-time checking while you type** — debounced grammar · spelling · punctuation · clarity · word-choice analysis in any web editor, with colored inline underlines and hover-to-open suggestion cards
+* **LWD Docs — a full-page writing workspace** (v1.11) — multi-document sidebar, rich-text editor (headings/lists/quote/links), autosave, version history (25 snapshots, always reversible), import .txt/.md/.html, export Markdown/TXT/HTML/**.docx** + print, and the three assist panels: Review (score + suggestion cards), AI Assist (selection-aware rewrites + custom instructions), Humanize (transparent AI-likeness signal + one-click offline natural-cadence pass) — no account, no cloud, no paywall
 * **Offline fast-check** — ~90 deterministic local rules (common misspellings, doubled words, a/an agreement, “should of”, spacing/punctuation) fire instantly with zero latency and keep working with LM Studio offline; model issues win overlaps, local rules fill the gaps (better than Grammarly: it cannot check at all without the cloud)
 * **Floating assistant widget** — Grammarly-style circle docked to the focused editor: spins while checking, shows the suggestion count badge, your detected-tone emoji, and a quick menu (open panel, check now, detect tone, pause site, settings)
 * **Editable writing panel** — a full writing surface in the side panel: write there directly, see issues as editable suggestion cards (tweak any replacement before applying), Accept / Accept all / Dismiss
@@ -44,7 +45,7 @@ Cloud-AI writing assistants have three problems: **privacy** (your draft cover l
 
 ### Grammarly parity matrix
 
-| Feature | Grammarly (cloud) | Local Writing Assistant (v1.10) |
+| Feature | Grammarly (cloud) | Local Writing Assistant (v1.11) |
 |---|---|---|
 | Real-time inline suggestions | ✓ | ✓ (debounced while typing) |
 | Floating widget (spinner → count badge → tone emoji) | ✓ | ✓ |
@@ -59,6 +60,11 @@ Cloud-AI writing assistants have three problems: **privacy** (your draft cover l
 | Snippets (text expansion) | ✓ (quota, cloud sync) | ✓ (unlimited, local, instant) |
 | Continue writing | ✓ (quota) | ✓ (unlimited, local) |
 | Rewrite / shorten / tone ops | ✓ (quota) | 25 ops + 19 tones, unlimited |
+| Full-page Docs workspace | ✓ (account + cloud) | ✓ (local-only, no account, works offline) |
+| Docs version history | ✓ (server snapshots) | ✓ (25 local snapshots, restore is always reversible) |
+| Docs export | .docx (cloud conversion) | .md / .txt / .html / .docx + print (all generated on-device) |
+| Generative AI in Docs | ✓ (paid quota) | ✓ (unlimited — your own local model) |
+| “AI & plagiarism” panel | ✓ (paid, cloud index + detector verdict) | **Humanize tab instead**: transparent local AI-likeness signal + offline natural-cadence pass — no cloud index, no biased verdicts |
 | Works offline | ✗ | ✓ (offline fast-check + heuristic tone + stats — real suggestions with LM Studio off) |
 | Text leaves your device | ✓ | **never** |
 
@@ -148,6 +154,17 @@ Full details: [`PRIVACY.md`](PRIVACY.md) · [`SECURITY.md`](SECURITY.md) · [`DE
 ---
 
 ## What's new
+
+### v1.11.0 — LWD Docs
+
+A full-page document workspace, not a blind Grammarly copy: multi-document
+sidebar + rich-text editor with autosave and 25-slot version history;
+import .txt/.md/.html, export .md/.txt/.html/**.docx** (dependency-free
+OOXML writer) + print; Review panel (local + AI suggestion cards over the
+whole document), selection-aware AI Assist, and a **Humanize** tab that
+replaces the paywalled AI/plagiarism panel with a transparent local
+AI-likeness signal plus a one-click offline natural-cadence pass. See
+`docs/DOCS-PLAN.md` for the design and the deliberate deviations.
 
 ### v1.5.0 — Linux support
 
