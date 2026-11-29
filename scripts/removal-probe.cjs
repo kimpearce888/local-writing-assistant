@@ -294,6 +294,11 @@ const MODULES = [
     description: "natural-cadence humanizer (added v1.10.2) — consumed by shared/rewrite.ts (both rewrite paths) + shared/prompts.ts (prompt block) + settings module (toggle/strength)",
     module: "extension/src/shared/humanize.ts",
     test: "tests/humanize.test.ts",
+    // Feature-owned tests beyond the primary file: the mocked-pipeline
+    // suite asserts humanized output through rewrite.ts, and the options
+    // suite asserts the toggle's presence — both must vanish with the
+    // feature or the remaining suite would fail by design.
+    extraTests: ["tests/rewrite-humanize.test.ts", "tests/options-humanize.test.ts"],
     stalePattern: "humanizeText|buildHumanizePromptBlock|seedForText|shared/humanize|enableHumanize|humanizeStrength|HumanizeStrength",
     note:
       "the enableHumanize/humanizeStrength settings are owned by the " +
@@ -576,7 +581,14 @@ async function probeModule(mod, results) {
     // 1. Delete the module and its module-owned tests.
     fs.rmSync(path.join(wt, mod.module));
     fs.rmSync(path.join(wt, mod.test));
-    step("module + module-owned tests deleted", true, `${mod.module}, ${mod.test}`);
+    for (const extra of mod.extraTests ?? []) {
+      fs.rmSync(path.join(wt, extra));
+    }
+    step(
+      "module + module-owned tests deleted",
+      true,
+      [mod.test, ...(mod.extraTests ?? [])].join(", "),
+    );
 
     // 2. Excise references — declared consumers ONLY.
     for (const c of mod.consumers) {
