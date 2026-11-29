@@ -13,7 +13,7 @@ committed under `test-evidence/store/` (listed at the end).
 - **Language**: English (US)
 - **Single purpose** (dashboard field):
   This extension has one purpose: improving the text the user writes in
-  browser editors (grammar checking, rewriting, continuing, explaining and
+  browser editors (grammar checking, rewriting, continuing and
   summarizing the user's own text), powered entirely by a language model
   running on the user's own machine.
 
@@ -24,8 +24,10 @@ browser — web mail, CMS boxes, docs, forms, textareas — while keeping all
 processing on your own computer.
 
 How it works:
-- Select text and use the right-click menu (or Alt+Shift+R) to Rewrite,
-  Continue, Explain or Summarize it in the side panel.
+- Select text and use the right-click menu (or Alt+Shift+R) to Improve,
+  shorten or professionally reword it, or open the rewrite panel to
+  Continue, Summarize it and run 40+ more writing actions in the side
+  panel.
 - Pause typing and the assistant instantly flags clear-cut errors
   (misspellings, doubled words, a/an mistakes, spacing) with an offline
   rule engine — no model round trip needed.
@@ -61,8 +63,9 @@ the options page at your local model endpoint.
 - `nativeMessaging` — communicates with the Local Writing Assistant host
   process installed on your machine; this process is the only bridge to
   your local language-model server.
-- `contextMenus` — adds the "Local Writing Assistant" items (Rewrite,
-  Continue, Explain, Summarize, Check) to the right-click menu on
+- `contextMenus` — adds the "Local Writing Assistant" items (Improve
+  writing, Make shorter, Make professional, Rewrite…, Check writing now,
+  Detect tone, Save selection as snippet) to the right-click menu on
   selected text.
 - `sidePanel` — shows the rewrite/continue results in Chrome's side panel
   next to the page you are writing in.

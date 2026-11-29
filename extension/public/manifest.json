@@ -70,7 +70,7 @@
       "suggested_key": {
         "default": "Alt+Shift+O"
       },
-      "description": "Open the Local Writing Assistant popup"
+      "description": "Open the writing side panel"
     }
   },
   "content_security_policy": {

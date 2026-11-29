@@ -119,11 +119,11 @@ See `DEPENDENCY_RULES.md`.
 |---|---|---|---|
 | Build | `npm run build:extension` | local + CI | PASS (v1.11.1) |
 | Typecheck | `npm run typecheck` / `typecheck:tests` | local + CI | PASS |
-| Unit tests | `npm run test:unit` (292) | local + CI | 292/292 PASS |
+| Unit tests | `npm run test:unit` (330) | local + CI | 330/330 PASS |
 | Go unit tests | `npm run test:native` | local + CI | PASS |
 | Wire integration | `npm run test:integration` | local + CI | PASS (live-Ollama deployment checks skip without a local model, by design) |
 | Cross-compile | `npm run build:native:all` | local + CI | PASS (win64 + linux) |
-| E2E (real browser, mock AI) | `npm run test:e2e` | local (xvfb) + CI | 22/22 PASS |
+| E2E (real browser, mock AI) | `npm run test:e2e` | local (xvfb) + CI | 25/25 PASS |
 | Dependency boundaries + removal | `npm run test:removal` (4 modules, 28 checks) | local on refactor; probe table updated in-tree | 28/28 PASS |
 | Static network audit | `npm run audit:network` | local + CI | PASS |
 | Static security audit | `npm run audit:security` | local + CI | PASS |

@@ -4,6 +4,49 @@ All notable changes to Local Writing Assistant are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased — full-feature coverage supplement (post-v1.11.1)
+
+Every advertised feature (README + site + store listing) mapped to its
+automated coverage; closable gaps closed, doc claims made truthful. One-stop
+record: `test-evidence/COVERAGE-MATRIX.md`. Zero behavior change.
+
+**Added**
+
+- `tests/storage-crud.test.ts` (35 tests) — the `shared/storage.ts` CRUD
+  contract that ~30 exported functions previously had zero unit coverage
+  for: settings defaults/validation/reset, dictionary normalization,
+  snippets (consume-once pending handoff, defensive re-validation on read,
+  maxCount cap), site exclusions, ignored words/suggestions, diagnostics
+  caps, and the `paused:<host>` keys the popup/widget/E2E all depend on
+- `tests/options-reset.test.ts` (3 tests) — regression for the human-pass
+  "Reset settings silently did nothing" race: replays the exact
+  mousedown → blur/change → click interleaving against the real options
+  module in jsdom
+- `tests/e2e/regressions.spec.cjs` (3 tests) — real-Chrome regressions for
+  human-pass bugs that had no automated pin: ghost highlights must clear
+  when the editor empties; master-disable must clear stale markers and
+  block analysis until re-enabled; the floating-widget menu must be
+  reachable by a real click, pause must hide the widget and suppress
+  analysis, and the resume path must re-attach
+- `test-evidence/COVERAGE-MATRIX.md` — feature → coverage matrix with the
+  consciously remaining limits documented
+
+**Fixed (documentation truth)**
+
+- Store listing advertised an "Explain" context-menu op that does not exist
+  anywhere in the code (the side panel has Summarize + Continue; the real
+  context menu is Improve writing / Make shorter / Make professional /
+  Rewrite… / Check writing now / Detect tone / Save selection as snippet) —
+  corrected in all three places, permission justification now names the
+  real menu items
+- Manifest `open-assistant` command description said "popup" while the
+  handler opens the side panel (popup only as fallback) — corrected
+
+**Gates re-run green on this tree:** 330/330 Vitest (27 files) · 25/25
+Playwright E2E under Xvfb · Go native 11 + integration 12 pass/4 honest
+skips · removal probe 28/28 · typecheck + test typecheck clean · network +
+security audits PASS · production build content.js 72.07 kB.
+
 ## v1.11.1 — GAADS structural refactor: every module owns its code
 
 An internal architecture refactor per the Global AI Agent Development

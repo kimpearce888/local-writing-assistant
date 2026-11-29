@@ -36,7 +36,7 @@ unit-tested, and verified in a real browser. Current state (v1.11.1):
   then the v1.11.1 structural refactor) with an executable removability
   probe (`npm run test:removal` — 4 modules, 28/28 checks, all directory
   removals now);
-- 292 unit tests + 22 Playwright E2E (9 of them for Docs) green; CI enforces
+- 330 unit tests + 25 Playwright E2E (9 Docs + 3 human-pass regressions) green; CI enforces
   typecheck/tests/audits/e2e on every push.
 
 The tree is clean, and the work is committed and pushed to GitHub (`main`).
@@ -255,6 +255,38 @@ official release checksums/sizes, a new LWD Docs screenshot
 trust-strip stats and gate table; README badge/table updated (13→22 E2E,
 253→292 unit, 1.10.1→1.11.0); `docs/RELEASE-1.11.0.md` written as the
 release record and linked from the page.
+
+### Session 2026-11-29 (later) — full-feature coverage supplement (task A)
+
+Mapped every advertised feature (README + site + store listing) to its
+automated coverage and closed the closable gaps — no behavior change:
+
+- **+35 unit** (`tests/storage-crud.test.ts`): the `shared/storage.ts`
+  CRUD contract (~30 exports had zero unit coverage) — settings defaults/
+  validation/reset, dictionary, snippets (incl. consume-once pending
+  handoff, defensive re-validation on read, maxCount cap), site
+  exclusions, ignored words/suggestions, diagnostics caps, and the
+  `paused:<host>` keys the popup/widget/E2E all depend on.
+- **+3 unit** (`tests/options-reset.test.ts`): regression for the
+  human-pass "Reset settings silently did nothing" race — replays the
+  exact mousedown → blur/change → click interleaving against the real
+  options module in jsdom.
+- **+3 E2E** (`tests/e2e/regressions.spec.cjs`): ghost-highlight clearing
+  on empty editor; master-disable clears stale markers and blocks
+  analysis until re-enabled; floating-widget menu reachable by a real
+  click → pause → widget hides → resume via the shipped storage path.
+- **Doc-truth fixes**: the store listing advertised an "Explain"
+  context-menu op that does not exist in the code (three places) —
+  rewritten to the real capabilities; manifest `open-assistant`
+  description corrected to "Open the writing side panel".
+- One-stop record: `test-evidence/COVERAGE-MATRIX.md` (feature → coverage
+  matrix + consciously remaining limits).
+
+New gate numbers, all re-run green on this tree: **330/330 Vitest** (27
+files), **25/25 Playwright E2E** under Xvfb (22 + 3 regressions), Go
+native 11 + integration 12 pass/4 honest skips, removal probe 28/28,
+network + security audits PASS, typecheck + test typecheck clean,
+production build content.js 72.07 kB. README/site/gallery counts synced.
 
 ## 6. Ground rules used in this session (keep them)
 

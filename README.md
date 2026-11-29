@@ -3,8 +3,8 @@
 [![CI](https://github.com/kimpearce888/local-writing-assistant/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kimpearce888/local-writing-assistant/actions/workflows/ci.yml)
 [![Release](https://github.com/kimpearce888/local-writing-assistant/actions/workflows/release.yml/badge.svg)](https://github.com/kimpearce888/local-writing-assistant/releases)
 [![Version](https://img.shields.io/badge/version-1.11.1-047857.svg)](https://github.com/kimpearce888/local-writing-assistant/releases/latest)
-[![Unit tests](https://img.shields.io/badge/unit%20tests-292%2F292-brightgreen.svg)](#quality-gates)
-[![E2E](https://img.shields.io/badge/E2E-22%2F22%20passing-brightgreen.svg)](#quality-gates)
+[![Unit tests](https://img.shields.io/badge/unit%20tests-330%2F330-brightgreen.svg)](#quality-gates)
+[![E2E](https://img.shields.io/badge/E2E-25%2F25%20passing-brightgreen.svg)](#quality-gates)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
 [![No cloud](https://img.shields.io/badge/runtime-no%20cloud%2C%20no%20telemetry-1f6feb.svg)](PRIVACY.md)
 
@@ -152,10 +152,10 @@ Full details: [ARCHITECTURE.md](ARCHITECTURE.md) · [PRIVACY.md](PRIVACY.md) · 
 
 | Suite | What it covers | Count |
 |---|---|---|
-| Vitest (unit) | AI response validation + offset reconciliation, offline rule engine, text utils, stale-result protection, sensitive-field detection, prompts + prompt-injection sanitizer, settings validation, UTF-8 truncation, tone/score/goals, snippets, concurrency limiter, natural-cadence humanizer, LWD Docs (store, portable HTML/MD/DOCX export, AI-likeness signal) | **292/292** |
+| Vitest (unit) | AI response validation + offset reconciliation, offline rule engine, text utils, stale-result protection, sensitive-field detection, prompts + prompt-injection sanitizer, settings validation, UTF-8 truncation, tone/score/goals, snippets, concurrency limiter, natural-cadence humanizer, LWD Docs (store, portable HTML/MD/DOCX export, AI-likeness signal), storage CRUD contract (settings/dictionary/snippets/exclusions/pause/diagnostics), options-page reset race regression | **330/330** |
 | Go unit | Native-messaging protocol, security allowlists (incl. adversarial URL encodings), payload clamps, LM Studio + Ollama-compat clients | **11/11** |
 | Go integration | Wire-protocol round-trip against the built host binary, mock-AI mode; the 4 live-Ollama cases skip honestly when no local Ollama exists | 12 pass + 4 skip |
-| Playwright E2E | Real Chrome + mock AI: popup, textarea, contenteditable, replace, password skip, prompt-injection safety, ignore, scroll, side panel, pause site + 9 LWD Docs scenarios (editor, Review cards, AI assist, humanize, version history, export, multi-doc sidebar, responsive panel) | **22/22** |
+| Playwright E2E | Real Chrome + mock AI: popup, textarea, contenteditable, replace, password skip, prompt-injection safety, ignore, scroll, side panel, pause site + 9 LWD Docs scenarios (editor, Review cards, AI assist, humanize, version history, export, multi-doc sidebar, responsive panel) + 3 human-pass regressions (ghost highlights, master disable, widget-menu pause/resume) | **25/25** |
 | GAADS removal probe | Each module (local-check, snippets, humanize, docs) deleted in a disposable worktree; typecheck + production build + remaining unit suite + stale-reference scan must all pass | **28/28** |
 
 All gates run on every push/PR via GitHub Actions. The E2E suite uses `LOCAL_MOCK_AI=true`, so it is fully reproducible in CI without a real model server. The v1.11.1 refactor was verified **behavior-preserving**: byte-identical prompt output, every gate re-run on the refactored tree (see [docs/RELEASE-1.11.1.md](docs/RELEASE-1.11.1.md)).
