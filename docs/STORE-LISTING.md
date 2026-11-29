@@ -1,8 +1,8 @@
-# Chrome Web Store listing draft — v1.10.1
+# Chrome Web Store listing draft — v1.11.0
 
 Everything below is submission-ready copy for the Chrome Web Store
-developer dashboard. Store screenshots (1280×800 PNG) still need to be
-produced — suggested shots are listed at the end.
+developer dashboard. Store screenshots (1280×800 PNG) are produced and
+committed under `test-evidence/store/` (listed at the end).
 
 ## Store metadata
 
@@ -95,6 +95,10 @@ the options page at your local model endpoint.
    snippets manager).
 4. `store-4-context-menu.png` — the native context menu with the Local
    Writing Assistant submenu over a selection, side panel docked.
+5. `store-5-docs-workspace.png` — the LWD Docs full-page workspace with
+   the Review panel's score bars and suggestion cards (v1.11.0 capture,
+   resized from the 1440×900 real-Chrome capture to the CWS 1280×800
+   geometry — same aspect, same content).
 
 Promo graphics — RESOLVED: both CWS sizes are composed from the real
 icon + real captures by `test-lab/compose-promo.py` (pure Pillow, no
